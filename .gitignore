@@ -1,0 +1,16 @@
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Data (tracked with DVC, not git)
+data/raw/
+data/interim/
+data/processed/
+mlruns/
