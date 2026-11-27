@@ -471,8 +471,17 @@ def _fields(pages: list[Page]) -> dict:
         "bs_pages": sorted({r.page for r in bs}), "is_pages": sorted({r.page for r in is_}),
         "sources": "".join(p.source[0] for p in pages),
     }
+    # عمود المقارنة (الثاني): يُقارن لاحقًا بالرقم الحالي في تقرير السنة السابقة
+    ni_row = owners if owners is not None else total
+    for k, r in (("total_assets", ta), ("total_equity", te), ("revenue", rev),
+                 ("net_income", ni_row), ("eps", eps_row)):
+        out[f"{k}_prev"] = _prev(r)
     out["checks"] = checks(out)
     return out
+
+
+def _prev(r: Row | None) -> float | None:
+    return r.values[1] if r is not None and len(r.values) > 1 else None
 
 
 def _close(a, b, rel=0.002) -> bool:
@@ -548,7 +557,8 @@ def run_all() -> pd.DataFrame:
                 "fiscal_quarter": rec.fiscal_quarter, "published_at": rec.published_at, "file": rec.file_en}
         try:
             x = extract(path, cache_key=path.stem)
-            row = {**base, **{k: x[k] for k in (*FIELDS, *BS_KEYS, "net_income_total", "nci", "unit", "engine")},
+            row = {**base, **{k: x[k] for k in (*FIELDS, *(f"{f}_prev" for f in FIELDS), *BS_KEYS,
+                                                "net_income_total", "nci", "unit", "engine")},
                    "balance": x["checks"]["balance"], "ni_check": x["checks"]["net_income"],
                    "eps_check": x["checks"]["eps"], "error": ""}
         except Exception as e:  # noqa: BLE001
