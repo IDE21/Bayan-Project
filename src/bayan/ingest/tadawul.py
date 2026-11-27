@@ -13,6 +13,7 @@ import json
 import re
 import time
 import urllib.request
+import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -114,6 +115,19 @@ def collect_downloads(src: Path = Path.home() / "Downloads", dest: Path = TADAWU
     ثم تُنقل الملفات هنا. الملف الذي لا يبدأ بـ %PDF يُترك مكانه.
     """
     moved = 0
+    # دفعات zip: كل عنصر بالشكل <رمز>/<اسم الملف>
+    for z in sorted(src.glob("bayan_batch_*.zip")):
+        with zipfile.ZipFile(z) as zf:
+            for info in zf.infolist():
+                ticker, _, name = info.filename.partition("/")
+                data = zf.read(info)
+                if not ticker.isdigit() or not _NAME.match(name) or data[:4] != b"%PDF":
+                    continue
+                target = dest / ticker / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                moved += 1
+        z.unlink()
     for f in sorted(src.glob("bayan__*__*.pdf")):
         _, ticker, name = f.name.split("__", 2)
         if not _NAME.match(name) or not f.read_bytes()[:4] == b"%PDF":

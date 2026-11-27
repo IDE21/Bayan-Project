@@ -51,3 +51,18 @@ def test_collect_downloads(tmp_path):
     assert collect_downloads(src, dest) == 1
     assert (dest / "1120" / "353_0_2026-10-29_15-07-44_Ar.pdf").exists()
     assert (src / "bayan__1120__353_0_2026-10-29_15-07-44_En.pdf").exists()
+
+
+def test_collect_downloads_zip(tmp_path):
+    import zipfile
+
+    from bayan.ingest.tadawul import collect_downloads
+
+    src, dest = tmp_path / "dl", tmp_path / "raw"
+    src.mkdir()
+    with zipfile.ZipFile(src / "bayan_batch_main_00.zip", "w") as zf:
+        zf.writestr("1120/353_0_2026-10-29_15-07-44_Ar.pdf", b"%PDF-1.7 x")
+        zf.writestr("1120/bad.pdf", b"%PDF")
+    assert collect_downloads(src, dest) == 1
+    assert (dest / "1120" / "353_0_2026-10-29_15-07-44_Ar.pdf").exists()
+    assert not (src / "bayan_batch_main_00.zip").exists()
