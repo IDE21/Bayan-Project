@@ -1,0 +1,126 @@
+"""ميزات رقمية لكل صف في الجدول، معروفة كلها يوم نشر تقريره.
+
+كل ميزة تُبنى من أرباع الشركة نفسها حتى الربع الحالي. والقاعدة الصارمة: الرقم لا يدخل
+الميزة إلا إن كان منشورًا يوم نشر التقرير. الرقم المكمّل من عمود المقارنة (`filled`)
+لم يُعرف إلا مع تقرير السنة التالية، فتاريخ توفّره تاريخ نشر الربع نفسه بعد أربعة أرباع.
+
+strict=False يتجاهل هذه القاعدة، ويُستخدم فقط لقياس أثرها.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from bayan.config import COMPANIES_CSV, TARGET_METRIC
+from bayan.target import KEY
+
+FIELDS = ("revenue", "net_income", "total_assets", "total_equity", "total_liabilities")
+CLIP = 5.0  # النمو المقصوص: خسارة صغيرة تقلب النسبة إلى آلاف
+
+
+def quarter_index(df: pd.DataFrame) -> pd.Series:
+    return df.fiscal_year * 4 + df.fiscal_quarter - 1
+
+
+def growth(cur, prev):
+    """نمو cur على prev بالقيمة المطلقة للمقام، مقصوصًا. NaN إن كان المقام صفرًا أو ناقصًا."""
+    cur, prev = np.asarray(cur, float), np.asarray(prev, float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        g = (cur - prev) / np.where(prev == 0, np.nan, np.abs(prev))
+    return np.clip(g, -CLIP, CLIP)
+
+
+def _ratio(a, b):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return a / np.where(b == 0, np.nan, b)
+
+
+class _History:
+    """قيم شركة واحدة حسب رقم الربع، مع تاريخ توفّر كل قيمة."""
+
+    def __init__(self, panel: pd.DataFrame):
+        p = panel.assign(_q=quarter_index(panel)).set_index(["ticker", "_q"])
+        self.pub = p.published_at
+        self.values = {f: p[f] for f in FIELDS}
+        # تاريخ توفّر الرقم: تاريخ نشره، أو تاريخ نشر نفس الربع في السنة التالية إن كان مكمّلًا
+        later = self.pub.copy()
+        later.index = pd.MultiIndex.from_arrays([later.index.get_level_values(0),
+                                                 later.index.get_level_values(1) - 4])
+        later = later.reindex(p.index)
+        self.avail = {}
+        for f in FIELDS:
+            filled = p.filled.fillna("").str.split().map(lambda w, f=f: f in w)
+            self.avail[f] = self.pub.where(~filled, later)
+
+    def get(self, field, tickers, qs, as_of, strict=True):
+        idx = pd.MultiIndex.from_arrays([tickers, qs])
+        v = self.values[field].reindex(idx).to_numpy(float)
+        if strict:
+            a = self.avail[field].reindex(idx).to_numpy()
+            ok = pd.notna(a) & (a <= as_of)
+            v = np.where(ok, v, np.nan)
+        return v
+
+
+def build_features(panel: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
+    """جدول الميزات: صف لكل صف في الجدول، مع المفتاح والهدف وتاريخ توفّر الإجابة."""
+    h = _History(panel)
+    t = panel.ticker.to_numpy()
+    q = quarter_index(panel).to_numpy()
+    as_of = panel.published_at.to_numpy()
+
+    def v(field, lag):
+        return h.get(field, t, q - lag, as_of, strict)
+
+    ni = {k: v("net_income", k) for k in range(8)}
+    rev = {k: v("revenue", k) for k in (0, 1, 4)}
+    assets, equity, liab = v("total_assets", 0), v("total_equity", 0), v("total_liabilities", 0)
+    ttm = ni[0] + ni[1] + ni[2] + ni[3]
+    ttm_prev = ni[4] + ni[5] + ni[6] + ni[7]
+
+    f = pd.DataFrame(index=panel.index)
+    f["ni_yoy"] = growth(ni[0], ni[4])                 # اتجاه هذا الربع
+    f["ni_qoq"] = growth(ni[0], ni[1])
+    f["persist_growth"] = growth(ni[0], ni[3])         # لو جاء الربع القادم مثل هذا الربع
+    f["seasonal_growth"] = growth(ni[3], ni[7])        # اتجاه الربع المماثل في السنة الماضية
+    f["ttm_growth"] = growth(ttm, ttm_prev)
+    f["base_vs_ttm"] = _ratio(ni[3], np.abs(ttm) / 4)  # ضعف أساس المقارنة القادم
+    f["rev_yoy"] = growth(rev[0], rev[4])
+    f["rev_qoq"] = growth(rev[0], rev[1])
+    f["margin"] = np.clip(_ratio(ni[0], rev[0]), -CLIP, CLIP)
+    f["margin_change"] = f.margin - np.clip(_ratio(ni[4], rev[4]), -CLIP, CLIP)
+    f["roa"] = _ratio(ni[0], assets)
+    f["roe"] = np.clip(_ratio(ni[0], equity), -CLIP, CLIP)
+    f["leverage"] = _ratio(liab, assets)
+    f["assets_yoy"] = growth(assets, v("total_assets", 4))
+    f["loss"] = (ni[0] < 0).astype(float)
+    sector = panel.ticker.map(pd.read_csv(COMPANIES_CSV, dtype={"ticker": str})
+                              .set_index("ticker").sector)
+    for s in sorted(sector.dropna().unique()):
+        f[f"sector_{s}"] = (sector == s).astype(float)
+
+    out = pd.concat([panel[KEY + ["published_at", "label_known_at", "target", "next_growth"]], f], axis=1)
+    out["label_available_at"] = _label_available(panel, h)
+    return out
+
+
+def _label_available(panel: pd.DataFrame, h: _History) -> pd.Series:
+    """متى عُرفت الإجابة فعلًا: بعد نشر الربع التالي، وبعد توفّر رقمي المقارنة كليهما."""
+    t = panel.ticker.to_numpy()
+    q = quarter_index(panel).to_numpy()
+    out = []
+    for lag in (-1, 3):  # الربع التالي، ونفس الربع قبل سنة
+        idx = pd.MultiIndex.from_arrays([t, q - lag])
+        out.append(pd.to_datetime(h.avail[TARGET_METRIC].reindex(idx).to_numpy()))
+    a = pd.Series(np.maximum(out[0].values.astype("datetime64[ns]"), out[1].values.astype("datetime64[ns]")),
+                  index=panel.index)
+    return a.where(panel.target.notna())
+
+
+FEATURES_EXCLUDE = set(KEY) | {"published_at", "label_known_at", "label_available_at", "target", "next_growth"}
+
+
+def feature_columns(df: pd.DataFrame) -> list[str]:
+    return [c for c in df.columns if c not in FEATURES_EXCLUDE and c != "fiscal_quarter"] + ["fiscal_quarter"]
