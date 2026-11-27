@@ -1,21 +1,21 @@
 ticker,name_ar,name_en,sector,verified
-1120,مصرف الراجحي,Al Rajhi Bank,banks,no
-1180,البنك الأهلي السعودي,Saudi National Bank,banks,no
-1010,بنك الرياض,Riyad Bank,banks,no
-1060,البنك السعودي الأول,Saudi Awwal Bank,banks,no
-1150,مصرف الإنماء,Alinma Bank,banks,no
-1050,البنك السعودي الفرنسي,Banque Saudi Fransi,banks,no
-1080,البنك العربي الوطني,Arab National Bank,banks,no
-2010,سابك,SABIC,petrochemicals,no
-2020,سابك للمغذيات الزراعية,SABIC Agri-Nutrients,petrochemicals,no
-2290,ينبع الوطنية للبتروكيماويات (ينساب),Yanbu National Petrochemical,petrochemicals,no
-2310,سبكيم العالمية,Sahara International Petrochemical,petrochemicals,no
-2330,المتقدمة للبتروكيماويات,Advanced Petrochemical,petrochemicals,no
-2350,كيان السعودية,Saudi Kayan,petrochemicals,no
-2380,بترو رابغ,Petro Rabigh,petrochemicals,no
-4190,جرير للتسويق,Jarir Marketing,retail,no
-4003,المتحدة للإلكترونيات (إكسترا),United Electronics (eXtra),retail,no
-4001,أسواق عبدالله العثيم,Abdullah Al Othaim Markets,retail,no
-4161,بن داود القابضة,BinDawood Holding,retail,no
-4164,النهدي الطبية,Nahdi Medical,retail,no
-2280,المراعي,Almarai,consumer,no
+1120,مصرف الراجحي,Al Rajhi Bank,banks,yes
+1180,البنك الأهلي السعودي,Saudi National Bank,banks,yes
+1010,بنك الرياض,Riyad Bank,banks,yes
+1060,البنك السعودي الأول,Saudi Awwal Bank,banks,yes
+1150,مصرف الإنماء,Alinma Bank,banks,yes
+1050,البنك السعودي الفرنسي,Banque Saudi Fransi,banks,yes
+1080,البنك العربي الوطني,Arab National Bank,banks,yes
+2010,سابك,SABIC,petrochemicals,yes
+2020,سابك للمغذيات الزراعية,SABIC Agri-Nutrients,petrochemicals,yes
+2290,ينبع الوطنية للبتروكيماويات (ينساب),Yanbu National Petrochemical,petrochemicals,yes
+2310,سبكيم العالمية,Saudi International Petrochemical (Sipchem),petrochemicals,yes
+2330,المتقدمة للبتروكيماويات,Advanced Petrochemical,petrochemicals,yes
+2350,كيان السعودية,Saudi Kayan,petrochemicals,yes
+2380,بترو رابغ,Petro Rabigh,petrochemicals,yes
+4190,جرير للتسويق,Jarir Marketing,retail,yes
+4003,المتحدة للإلكترونيات (إكسترا),United Electronics (eXtra),retail,yes
+4001,أسواق عبدالله العثيم,Abdullah Al Othaim Markets,retail,yes
+4161,بن داود القابضة,BinDawood Holding,retail,yes
+4164,النهدي الطبية,Nahdi Medical,retail,yes
+2280,المراعي,Almarai,consumer,yes
