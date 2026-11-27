@@ -230,8 +230,9 @@ def build_rows(words: list[Word], width: float, page_no: int, split: bool = True
 
 # ---- القوائم ----
 
-_BS = re.compile(r"statement of financial position|balance sheet", re.I)
-_IS = re.compile(r"statement of (profit or loss|income|operations)|income statement|statement of prof\w* or loss", re.I)
+# OCR قد يلصق الكلمات («PROFIT ORLOSS») أو يخطئ حرفًا («PROFT»)
+_BS = re.compile(r"statement ?of ?financial ?position|balance ?sheet", re.I)
+_IS = re.compile(r"statement ?of ?(prof\w* ?or ?loss|income|operations)|income ?statement", re.I)
 _STOP = re.compile(r"statement of cash flows?|statement of changes in (shareholders'? )?equity", re.I)
 
 
@@ -344,7 +345,7 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
     """
     totals = _all(rows, r"^(net )?[a-z() /]*?(profit|income|loss)[a-z() /]*?"
                         r"(for the (period|year|quarter)|after (zakat|tax|income tax))",
-                  exclude=r"before|comprehensive|per share|attributable|other|operations of")
+                  exclude=r"before|comprehensive|per share|attributable|other|operations of|continued operations")
     if not totals:
         totals = _all(rows, r"^net (income|profit|\(loss\)|loss)",
                       exclude=r"before|comprehensive|per share|financing|investment|other|attributable|fee|special")

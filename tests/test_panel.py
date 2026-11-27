@@ -72,12 +72,15 @@ def test_liabilities_from_assets_minus_equity_when_balance_passed():
     assert p.loc[1, "total_liabilities"] == 600.0
 
 
-def test_overrides():
-    p = to_quarters(clean_reports(pd.DataFrame(_year()), NO_STATUS))
+def test_overrides_feed_q4():
+    reports = clean_reports(pd.DataFrame(_year(ni_check=False)), NO_STATUS)  # الربع الثاني سقط
     o = pd.DataFrame([{"ticker": "1111", "fiscal_year": 2024, "fiscal_quarter": 2,
-                       "field": "net_income", "value": 99, "note": "يدوي"}])
-    out = apply_overrides(p, o).set_index("fiscal_quarter")
-    assert out.loc[2, "net_income"] == 99 and out.loc[2, "manual"] == "net_income"
+                       "field": "net_income", "value": 11, "note": "يدوي"}])
+    p = to_quarters(apply_overrides(reports, o)).set_index("fiscal_quarter")
+    assert p.loc[2, "net_income"] == 11 and p.loc[2, "manual"] == "net_income"
+    assert p.loc[4, "net_income"] == 13.0 and p.loc[4, "manual"] == "net_income"  # يصل للربع الرابع
+    with pytest.raises(ValueError):
+        apply_overrides(reports, o.assign(fiscal_year=2030))
 
 
 def test_validate_rejects_leak_and_imbalance():
@@ -91,3 +94,21 @@ def test_validate_rejects_leak_and_imbalance():
         validate(ok.assign(total_liabilities=1.0))
     with pytest.raises(ValueError):
         validate(pd.concat([ok, ok]))
+
+
+def test_repair_replaces_suspect_value():
+    status = pd.DataFrame([{"file": "1111q2", "field": "net_income", "status": "suspect"}])
+    repairs = pd.DataFrame([{"file": "1111q2", "field": "net_income", "value": 11.5}])
+    p = to_quarters(clean_reports(pd.DataFrame(_year()), status, repairs)).set_index("fiscal_quarter")
+    assert p.loc[2, "net_income"] == 11.5
+    assert p.loc[4, "net_income"] == 46.0 - 10.0 - 11.5 - 12.0
+
+
+def test_strongly_checked_net_income_survives_suspect():
+    rows = _year()
+    rows[1].update(net_income_total=12.0, nci=1.0)  # الكلي 12 = المساهمين 11 + أقلية 1
+    status = pd.DataFrame([{"file": "1111q2", "field": "net_income", "status": "suspect"},
+                           {"file": "1111q3", "field": "net_income", "status": "suspect"}])
+    p = to_quarters(clean_reports(pd.DataFrame(rows), status)).set_index("fiscal_quarter")
+    assert p.loc[2, "net_income"] == 11.0      # مؤكد بثلاثة أرقام
+    assert pd.isna(p.loc[3, "net_income"])      # بلا أقلية: الشك يبقى

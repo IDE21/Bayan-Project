@@ -86,3 +86,11 @@ def test_detect_unit():
     head = "STATEMENT OF FINANCIAL POSITION\n(Expressed in Saudi Arabian Riyals unless otherwise stated)"
     assert detect_unit([Page(1, "ocr", head)]) == "SAR"
     assert detect_unit([Page(1, "ocr", "STATEMENT OF INCOME\nSAR'000")]) == "SAR000"
+
+
+def test_statement_titles_with_ocr_glue():
+    from bayan.extract.fields import _BS, _IS
+
+    assert _IS.search("CONDENSED CONSOLIDATED STATEMENT OF PROFIT ORLOSS FOR THE THREE-MONTH")
+    assert _IS.search("STATEMENT OF PROFT OR LOSS")
+    assert _BS.search("STATEMENT OFFINANCIAL POSITION")

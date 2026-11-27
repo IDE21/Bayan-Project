@@ -33,3 +33,12 @@ def test_pairs_and_status():
     assert fs[("a2022", "total_assets")] == "confirmed"  # q2023 يطابقه وإن اختلف a2023 بنسبة 2%
     assert fs[("a2023", "revenue")] == "unchecked"
     assert fs[("q2022", "eps")] == "missing"
+
+
+def test_repair_decide():
+    from bayan.extract.repair import decide
+
+    # Tesseract أخطأ في الأقدم، وEasyOCR في الأقدم يطابق عمود المقارنة في الأحدث
+    v, how = decide((1_263_101.0, None), (12_631.0, 1_263_101.0), "net_income")
+    assert v == 1_263_101.0 and how == "older:easyocr=newer:tesseract"
+    assert decide((500.0, 600.0), (700.0, 800.0), "revenue") == (None, "no_agreement")

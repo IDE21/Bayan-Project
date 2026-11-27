@@ -9,7 +9,7 @@
   تاريخ نشره تاريخ السنوي. والعثيم (4001) تنشر الربع الرابع منفصلًا، فيؤخذ كما هو.
 - الأرقام كما نُشرت أول مرة: لا نعدّلها بقوائم أُعيد إصدارها لاحقًا.
 - الرقم يُترك فارغًا إن فشل فحص محاسبي في تقريره، أو كان «suspect» في فحص المقارنة.
-  ويُستبدل بإدخال يدوي إن وُجد في data/raw/manual/panel_overrides.csv.
+  ويُستبدل بإدخال يدوي إن وُجد في data/raw/manual/panel_overrides.csv، قبل اشتقاق الربع الرابع.
 """
 
 from __future__ import annotations
@@ -19,25 +19,37 @@ import pandas as pd
 from bayan.config import INTERIM, PROCESSED, RAW
 from bayan.target import add_target
 
+REPAIRS = INTERIM / "repairs.csv"
 OVERRIDES = RAW / "manual" / "panel_overrides.csv"  # إدخال يدوي: ticker,fiscal_year,fiscal_quarter,field,value,note
 FLOW = ("revenue", "net_income")            # تدفق: يُطرح لاشتقاق الربع الرابع
 STOCK = ("total_assets", "total_equity", "total_liabilities")  # رصيد: الربع الرابع = السنوي
 VALUES = FLOW + STOCK + ("eps",)
+TAGS = ("filled", "manual")  # مصدر الرقم إن لم يكن القراءة الأولى
 
 
 def _bad(v) -> bool:
     return str(v) == "False"
 
 
-def clean_reports(fields: pd.DataFrame, status: pd.DataFrame) -> pd.DataFrame:
-    """رقم واحد لكل تقرير وحقل، بعد إسقاط ما فشل أو شُكّ فيه، وتوحيد الوحدة."""
+def clean_reports(fields: pd.DataFrame, status: pd.DataFrame,
+                  repairs: pd.DataFrame | None = None) -> pd.DataFrame:
+    """رقم واحد لكل تقرير وحقل، بعد إسقاط ما فشل أو شُكّ فيه، وتوحيد الوحدة.
+
+    repairs: أرقام مشكوك فيها أكّدتها قراءة ثانية (src/bayan/extract/repair.py)،
+    بوحدة التقرير نفسه. تحل محل المقروء وتُرفع عنها علامة الشك.
+    """
     df = fields.copy()
+    repaired: set[tuple[str, str]] = set()
+    if repairs is not None:
+        for r in repairs.dropna(subset=["value"]).itertuples():
+            df.loc[df.file == r.file, r.field] = r.value
+            repaired.add((r.file, r.field))
     # الوحدة المجهولة: نأخذ الغالبة في الشركة
     mode = df[df.unit != "unknown"].groupby("ticker").unit.agg(lambda s: s.mode().iloc[0])
     unit = df.unit.where(df.unit != "unknown", df.ticker.map(mode))
     scale = unit.map({"SAR": 1 / 1000, "SAR000": 1.0})
     df["unit_scale"] = scale
-    suspect = set(map(tuple, status[status.status == "suspect"][["file", "field"]].to_numpy()))
+    suspect = set(map(tuple, status[status.status == "suspect"][["file", "field"]].to_numpy())) - repaired
     for f in VALUES:
         bad = pd.Series(False, index=df.index)
         if f in STOCK:
@@ -46,7 +58,14 @@ def clean_reports(fields: pd.DataFrame, status: pd.DataFrame) -> pd.DataFrame:
             bad |= df.ni_check.map(_bad)
         if f == "eps":
             bad |= df.eps_check.map(_bad)
-        bad |= pd.Series([(fl, f) in suspect for fl in df.file], index=df.index)
+        sus = pd.Series([(fl, f) in suspect for fl in df.file], index=df.index)
+        if f == "net_income":
+            # صافي ربح أكّدته ثلاثة أرقام مستقلة (الكلي = المساهمين + أقلية غير صفرية) أقوى من
+            # عمود مقارنة واحد في تقرير آخر: الخطأ في الأرجح في ذلك العمود
+            nci = df["nci"] if "nci" in df else pd.Series(float("nan"), index=df.index)
+            strong = (df.ni_check.astype(str) == "True") & nci.notna() & (nci != 0)
+            sus &= ~strong
+        bad |= sus
         df[f] = df[f].where(~bad)
         if f != "eps":
             df[f] = df[f] * scale
@@ -79,6 +98,38 @@ def _fix_units(df: pd.DataFrame) -> pd.Series:
     return factor
 
 
+FILLABLE = ("revenue", "net_income", "total_assets", "total_equity")
+
+
+def fill_from_comparative(df: pd.DataFrame) -> pd.DataFrame:
+    """رقم ناقص يُؤخذ من عمود المقارنة في تقرير السنة التالية.
+
+    قائمة الدخل: نفس الربع من السنة التالية. الميزانية: للتقارير السنوية فقط، لأن عمود
+    المقارنة في الأرباع نهاية السنة. التقرير المصدر يجب أن ينجح في فحصه المحاسبي.
+    الرقم قد يكون معاد الإصدار، فيُعلَّم في عمود `filled`.
+    """
+    df = df.copy()
+    df["filled"] = ""
+    idx = {(r.ticker, r.q, r.fiscal_year): i for i, r in df.iterrows()}
+    for i, r in df.iterrows():
+        for f in FILLABLE:
+            if pd.notna(r[f]) or (f in STOCK and r.q != 0):
+                continue
+            j = idx.get((r.ticker, r.q, r.fiscal_year + 1))
+            if j is None:
+                continue
+            n = df.loc[j]
+            check = {"net_income": "ni_check", "total_assets": "balance", "total_equity": "balance"}.get(f)
+            if check and str(n[check]) != "True":
+                continue
+            prev = n.get(f"{f}_prev")
+            if pd.isna(prev):
+                continue
+            df.loc[i, f] = prev * n.unit_scale * n.unit_fixed
+            df.loc[i, "filled"] = (df.loc[i, "filled"] + f" {f}").strip()
+    return df
+
+
 def to_quarters(df: pd.DataFrame) -> pd.DataFrame:
     """التقارير (ربعية وسنوية) إلى أرباع، مع اشتقاق الربع الرابع."""
     df = df.copy()
@@ -91,6 +142,9 @@ def to_quarters(df: pd.DataFrame) -> pd.DataFrame:
         qs = df[(df.ticker == t) & (df.fiscal_year == y) & df.q.between(1, 3)]
         q4 = {"ticker": t, "fiscal_year": y, "q": 4, "published_at": a.published_at,
               "file": a.file, "source": "annual_minus_9m"}
+        for tag in TAGS:  # الربع الرابع يرث علامات السنوي والأرباع الثلاثة
+            words = " ".join(str(x) for x in [a.get(tag, ""), *qs.get(tag, pd.Series(dtype=str))] if pd.notna(x))
+            q4[tag] = " ".join(sorted(set(words.split())))
         for f in FLOW:
             # الطرح يحتاج الأرباع الثلاثة كلها
             q4[f] = a[f] - qs[f].sum() if len(qs) == 3 and qs[f].notna().all() and pd.notna(a[f]) else None
@@ -103,30 +157,40 @@ def to_quarters(df: pd.DataFrame) -> pd.DataFrame:
     out["published_at"] = pd.to_datetime(out.published_at)
     for f in VALUES:
         out[f] = pd.to_numeric(out[f], errors="coerce")
-    cols = ["ticker", "fiscal_year", "fiscal_quarter", "published_at", "source", "file", *VALUES]
+    for tag in TAGS:
+        out[tag] = out[tag].fillna("") if tag in out else ""
+    cols = ["ticker", "fiscal_year", "fiscal_quarter", "published_at", "source", "file", *TAGS, *VALUES]
     return out[cols].sort_values(["ticker", "fiscal_year", "fiscal_quarter"]).reset_index(drop=True)
 
 
-def apply_overrides(panel: pd.DataFrame, overrides: pd.DataFrame) -> pd.DataFrame:
-    p = panel.set_index(["ticker", "fiscal_year", "fiscal_quarter"])
-    p["manual"] = ""
+def apply_overrides(df: pd.DataFrame, overrides: pd.DataFrame) -> pd.DataFrame:
+    """إدخال يدوي على مستوى التقرير، قبل اشتقاق الربع الرابع.
+
+    fiscal_quarter = 0 يعني التقرير السنوي. القيمة بآلاف الريالات كما في القائمة.
+    يُعلَّم الحقل في عمود `manual`، ويُرفع عنه أي علامة `filled`.
+    """
+    df = df.copy()
+    df["manual"] = ""
+    idx = {(r.ticker, r.fiscal_year, r.q): i for i, r in df.iterrows()}
     for o in overrides.itertuples():
-        key = (str(o.ticker), int(o.fiscal_year), int(o.fiscal_quarter))
-        if key in p.index:
-            p.loc[key, o.field] = float(o.value)
-            p.loc[key, "manual"] = (p.loc[key, "manual"] + f" {o.field}").strip()
-    return p.reset_index()
+        i = idx.get((str(o.ticker), int(o.fiscal_year), int(o.fiscal_quarter)))
+        if i is None:
+            raise ValueError(f"إدخال يدوي لتقرير غير موجود: {o.ticker} {o.fiscal_year} {o.fiscal_quarter}")
+        df.loc[i, o.field] = float(o.value)
+        df.loc[i, "manual"] = (df.loc[i, "manual"] + f" {o.field}").strip()
+        if "filled" in df:
+            df.loc[i, "filled"] = " ".join(x for x in str(df.loc[i, "filled"]).split() if x != o.field)
+    return df
 
 
 def build() -> pd.DataFrame:
     fields = pd.read_csv(INTERIM / "fields_all.csv", dtype={"ticker": str})
     status = pd.read_csv(INTERIM / "field_status.csv", dtype={"ticker": str})
-    panel = to_quarters(clean_reports(fields, status))
+    repairs = pd.read_csv(REPAIRS) if REPAIRS.exists() else None
+    reports = fill_from_comparative(clean_reports(fields, status, repairs))
     if OVERRIDES.exists():
-        panel = apply_overrides(panel, pd.read_csv(OVERRIDES, dtype={"ticker": str}))
-    else:
-        panel["manual"] = ""
-    return add_target(panel)
+        reports = apply_overrides(reports, pd.read_csv(OVERRIDES, dtype={"ticker": str}))
+    return add_target(to_quarters(reports))
 
 
 def validate(panel: pd.DataFrame) -> None:
