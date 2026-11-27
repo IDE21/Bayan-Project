@@ -1,0 +1,11 @@
+id,ticker,kind,fiscal_year,fiscal_quarter,lang,file,scanned
+s01,1120,quarter,2026,3,ar,353_0_2026-10-29_15-07-44_Ar.pdf,no
+s02,1180,annual,2024,,en,607_0_2025-02-06_14-39-01_En.pdf,no
+s03,1060,quarter,2023,2,en,343_0_2023-08-02_14-18-38_En.pdf,no
+s04,2010,quarter,2025,2,ar,381_0_2025-08-07_13-32-33_Ar.pdf,no
+s05,2380,quarter,2023,1,en,418_0_2023-05-11_08-28-03_En.pdf,no
+s06,2330,quarter,2025,2,ar,413_0_2025-07-27_15-56-11_Ar.pdf,yes
+s07,2310,quarter,2022,2,en,411_0_2022-08-01_13-49-25_En.pdf,yes
+s08,4190,quarter,2024,3,ar,454_0_2024-11-10_19-09-26_Ar.pdf,no
+s09,4161,quarter,2023,3,ar,1821_0_2023-11-14_10-18-59_Ar.pdf,yes
+s10,2280,annual,2025,,ar,408_0_2026-01-20_09-51-05_Ar.pdf,no
