@@ -9,7 +9,7 @@ def make_panel(values, ticker="1120", start_year=2023):
     for i, v in enumerate(values):
         y, q = start_year + i // 4, i % 4 + 1
         rows.append({"ticker": ticker, "fiscal_year": y, "fiscal_quarter": q,
-                     "published_at": pd.Timestamp(y, min(q * 3 + 1, 12), 15), "net_profit": v})
+                     "published_at": pd.Timestamp(y, min(q * 3 + 1, 12), 15), "net_income": v})
     return pd.DataFrame(rows)
 
 
