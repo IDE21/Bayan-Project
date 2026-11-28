@@ -445,6 +445,9 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
     if not totals:  # التأمين: الربح النهائي هو «العائد للمساهمين بعد الزكاة» (بوبا، تكافل الراجحي)
         totals = _all(rows, r"^(net )?(income|profit|loss)[a-z() /]*attributable to the shareholders[a-z() /]*after (zakat|tax)",
                       exclude=r"comprehensive|per share|before zakat and")
+    if not totals:  # التأمين بلا «بعد الزكاة»: «صافي ربح السنة العائد للمساهمين» (الوطنية)
+        totals = _all(rows, r"^net (income|profit|loss)[a-z() /]*attributable to the shareholders",
+                      exclude=r"comprehensive|per share|before")
     total = totals[0] if totals else None
     owners = nci = None
     start = None
@@ -463,6 +466,8 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
                 break  # وصلنا ربحية السهم: ما بعدها ليس صافي ربح
             if r.values[0] is None or abs(r.values[0]) < 100:
                 continue
+            if re.search(r"before (zakat|tax|income tax)", lab):
+                continue  # ربح قبل الزكاة ليس صافي الربح (الوطنية)
             if "non controlling" in lab or "minority" in lab or "non-controlling" in r.label.lower():
                 nci = nci or r
             elif re.search(_OWNERS, lab) and owners is None:

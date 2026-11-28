@@ -167,3 +167,13 @@ def test_net_income_skips_operating_and_gross_profit():
             _r("Profit for the period from discontinued operations", 273425), _r("Profit for the period", 5502274)]
     total, _, _, _ = pick_net_income(rows)
     assert total.values[0] == 5502274
+
+
+def test_insurance_net_profit_without_after_zakat():
+    from bayan.extract.fields import Row, pick_net_income
+    rows = [Row(1, "Profit for the year attributable to the shareholders before zakat and income tax", [116783.0, 96493.0], "Profit for the year attributable to the shareholders before zakat and income tax"),
+            Row(1, "Zakat", [-13133.0, -11479.0], "Zakat"),
+            Row(1, "Net profit for the year attributable to the shareholders", [103050.0, 84581.0], "Net profit for the year attributable to the shareholders")]
+    total, owners, nci, _ = pick_net_income(rows)
+    assert total.values[0] == 103050.0
+    assert owners is None or owners.values[0] != 116783.0
