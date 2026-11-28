@@ -205,6 +205,20 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 <li>Part of the gap to sample (B) may reflect different companies rather than the fixes alone, since the samples differ.</li>
 </ul>
 
+<h2>Round 5: the remaining net income errors</h2>
+<ul>
+<li><strong>Restatement confirmed by revenue:</strong> when net income differs between two reports and revenue in the same comparison changed by 1% or more, we count it as a company restatement, not a reading error.</li>
+<li><strong>Truncated net income:</strong> net income that is a hundred thousand times smaller than revenue or total assets now fails the check. It caught 13 cases; we reviewed all of them and each was a real error, such as earnings per share read as net income or a number missing digits.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Sample</th><th>Auto-pass</th><th>Clean</th></tr>
+<tr><td>Pilot</td><td class="n">87.1%</td><td class="n">80.3%</td></tr>
+<tr><td>Unseen (A)</td><td class="n">80.3%</td><td class="n">69.5%</td></tr>
+<tr><td>Unseen (B)</td><td class="n">75.2%</td><td class="n">67.5%</td></tr>
+<tr><td>Unseen (C)</td><td class="n"><strong>79.9%</strong></td><td class="n"><strong>65.9%</strong></td></tr>
+</table></div>
+<p>Auto-pass fell slightly on the first three samples because the check now catches errors that used to slip through. The measurement is stricter, not worse.</p>
+
 <h2>Comparison with an off-the-shelf tool: Camelot</h2>
 <p>Do we need a custom reader at all? We tried Camelot, a popular open-source library for extracting tables from PDFs, on 40 random reports that Bayan passed in sample (B). We asked it for a single figure: total assets.</p>
 <figure><div class="scroll"><svg id="camelot" viewBox="0 0 760 170" width="100%" role="img" aria-label="Camelot vs Bayan on 40 reports"></svg></div>
