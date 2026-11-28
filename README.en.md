@@ -1,0 +1,90 @@
+<p align="center"><img src="brand/logo/png/bayan-logo-horizontal.png" alt="Bayan" width="360"></p>
+
+<p align="center"><a href="README.md">العربية</a> · <strong>English</strong></p>
+
+# Bayan
+
+Bayan reads the financial reports of Saudi listed companies, forecasts the direction of next-quarter earnings, and explains each forecast with the figures and sentences in the report that drove it.
+
+Bayan is an explained early-warning and decision-support tool, not investment advice.
+
+## Why
+
+Saudi companies publish thousands of quarterly reports as PDFs, and most of their statements are scanned images rather than text. Reading them by hand is slow, and off-the-shelf tools extract little: Camelot found total assets in only 15% of a test sample, because 62.5% of balance sheets are images. Bayan reads the statements with OCR and checks every figure before it is used.
+
+## How it works
+
+1. **Download:** quarterly and annual reports from Saudi Exchange (Tadawul).
+2. **Read:** the PDF text layer when present, otherwise Tesseract, then EasyOCR.
+3. **Extract:** locate the balance sheet and income statement, then pick the core lines: total assets, equity, revenue, net income and earnings per share.
+4. **Verify:** three checks inside each report (the balance sheet balances; net income = owners' share + non-controlling interest; EPS sign and size), plus a fourth across reports: each report's comparative column must match what the company published earlier, unless it restated.
+5. **Model:** forecast next-quarter earnings direction with a strict walk-forward split.
+6. **Explain:** link each forecast to the figures and sentences that moved it.
+
+## Results so far
+
+Extraction is measured on companies the code never saw while being fixed. The latest sample was drawn at random within each sector (18 companies, 343 reports):
+
+| Metric | Result |
+| --- | --- |
+| Reports passing all three checks automatically | 79.9% (95% CI: 72.5% to 87%) |
+| "Clean" reports that also pass the comparative check | 65.9% |
+| Target | 85% |
+
+An early model on 20 companies reached an AUC of 0.74 against 0.69 for the baseline, and the confidence interval of the difference includes zero. Scaling to about 200 companies will settle whether the gain is real.
+
+Details in the [extraction report](reports/pilot.md) (Arabic).
+
+## Plan
+
+16 weeks, 23 November 2026 to 12 March 2027:
+
+1. **Clean data:** an insurance-report reader, a manual audit, a fifth random sample, and an exclusion-bias test.
+2. **Market-wide extraction:** about 200 companies, 2022 to 2026, with a quality log and a coverage dashboard.
+3. **Model proof:** baselines and richer features. In week 10 we decide whether Arabic text adds signal beyond the numbers.
+4. **Explanation:** extraction from the Arabic reports, and SHAP explanations for each forecast.
+5. **Showcase:** a project page and a live demo on aggregated data.
+
+## Data and licensing
+
+Saudi Exchange approved the use of disclosure and financial-statement data, and publication of results, for non-commercial purposes. **Raw and extracted data are not published in this repository**; only code, percentages and aggregate results are.
+
+## Running
+
+Requires [uv](https://docs.astral.sh/uv/) and [Tesseract](https://github.com/tesseract-ocr/tesseract):
+
+```bash
+uv sync
+```
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run python -m bayan.extract.fields holdout3
+```
+
+```bash
+uv run python -m bayan.extract.pilot holdout3
+```
+
+The last two need the reports locally in `data/raw/tadawul/`, which are not in the repository.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `src/bayan/ingest` | Report listing and download from Tadawul |
+| `src/bayan/extract` | Reading, extraction, checks and quality measurement |
+| `src/bayan/features` · `models` | Features and the walk-forward model |
+| `tests` | Extraction and check tests |
+| `reports` | Result reports |
+| `docs` | Project plan and work plan |
+| `brand` | Identity: logo, colors and fonts |
+
+## Documents
+
+- [Project plan](docs/project-plan.md) (Arabic)
+- [Detailed work plan](docs/work-plan.md) (Arabic)
+- [Brand guide](brand/README.md)

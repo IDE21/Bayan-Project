@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import difflib
 import io
 import itertools
@@ -426,20 +427,47 @@ def _val(r: Row | None) -> float | None:
 _OWNERS = r"(shareholders|equity holders|owners|holders of the parent|parent|bank's|company)"
 
 
+def _merge_split_labels(rows: list[Row]) -> list[Row]:
+    """«NET INCOME ATTRIBUTED TO THE / SHAREHOLDERS AFTER ZAKAT / AND INCOME TAX 371,350»: سطر واحد (بوبا)."""
+    out: list[Row] = []
+    k = 0
+    while k < len(rows):
+        r = rows[k]
+        if all(v is None for v in r.values) and re.match(r"net (income|profit|loss)", _norm(r.label)) and len(r.label) < 60:
+            lab, j = r.label, k + 1
+            while j < len(rows) and j <= k + 2 and all(v is None for v in rows[j].values) and rows[j].label:
+                lab, j = lab + " " + rows[j].label, j + 1
+            if j < len(rows) and any(v is not None for v in rows[j].values) and len(rows[j].label) < 40:
+                out.append(dataclasses.replace(rows[j], label=lab + " " + rows[j].label))
+                k = j + 1
+                continue
+        out.append(r)
+        k += 1
+    return out
+
+
 def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None]:
     """(صافي الربح الكلي، العائد للمساهمين، حقوق الأقلية).
 
     نبحث عن «attributable to» ثم أول صف للمساهمين بعده. بلا قسم إسناد: صافي الربح نفسه.
     """
+    rows = _merge_split_labels(rows)
     totals = _all(rows, r"^(net )?[a-z() /]*?(profit|income|loss)[a-z() /]*?"
                         r"(for the (period|year|quarter)|after (zakat|tax|income tax))",
                   exclude=r"before|comprehensive|per share|attributable|other|operations of|continued operations"
                           r"|gross|operating profit|discontinued")
     # «من العمليات المستمرة» جزء من الربح إن وُجدت عمليات متوقفة: الإجمالي يُقدَّم عليه (أنابيب الصلب)
     totals.sort(key=lambda r: "continuing" in _norm(r.label))
+    if not totals:  # التأمين: «صافي الدخل العائد للمساهمين» يسبق البحث العام عن «Net income ...»
+        totals = _all(rows, r"^(net )?(income|profit|loss)[a-z() /]*attribut(able|ed) to the shareholders[a-z() /]*after (zakat|tax)",
+                      exclude=r"comprehensive|per share|before zakat and")
+    if not totals:
+        totals = _all(rows, r"^net (income|profit|loss)[a-z() /]*(for the (period|year|quarter) )?attribut(able|ed) to the shareholders",
+                      exclude=r"comprehensive|per share|before")
     if not totals:
         totals = _all(rows, r"^net (income|profit|\(loss\)|loss)",
-                      exclude=r"before|comprehensive|per share|financing|investment|other|attributable|fee|special")
+                      exclude=r"before|comprehensive|per share|financing|investment|other|attributable|fee|special"
+                              r"|financial assets|insurance|reinsurance|retakaful|contracts|unit.linked")
     if not totals:  # «Period profit» / «Profit of the period» (أسمنت الجنوب)
         totals = _all(rows, r"^(net )?((period|year|quarter)('?s)? (net )?(profit|income|loss)|(profit|income|loss) of the (period|year))",
                       exclude=r"before|comprehensive|per share|attributable|other")

@@ -236,3 +236,14 @@ def test_truncated_net_income_fails_check():
     assert checks(x)["net_income"] is False
     x["net_income"] = x["net_income_total"] = 100_179_000.0
     assert checks(x)["net_income"] is True
+
+
+def test_insurance_net_income_skips_investment_lines_and_joins_split_label():
+    from bayan.extract.fields import Row, pick_net_income
+    rows = [Row(1, "Net income on financial assets at fair value", [4914.0, 17608.0]),
+            Row(1, "Net income from reinsurance contracts held", [927.0, 2351.0]),
+            Row(1, "NET INCOME ATTRIBUTED TO THE", [None, None]),
+            Row(1, "SHAREHOLDERS AFTER ZAKAT", [None, None]),
+            Row(1, "AND INCOME TAX", [371350.0, 239116.0])]
+    total, *_ = pick_net_income(rows)
+    assert total.values[0] == 371350.0
