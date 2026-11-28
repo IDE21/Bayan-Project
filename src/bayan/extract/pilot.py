@@ -79,8 +79,8 @@ def main() -> None:
 
     # «holdout»: الشركات العشرون غير المستخدمة في الإصلاح
     args = sys.argv[1:]
-    name = "holdout" if args[:1] == ["holdout"] else "pilot"
-    if args[:1] == ["holdout"]:
+    name = args[0] if args[:1] in (["holdout"], ["holdout2"]) else "pilot"
+    if name != "pilot":
         args = args[1:]
     tag = args[0] if args else ""
     path = INTERIM / (f"fields_{name}_{tag}.csv" if tag else f"fields_{name}.csv")

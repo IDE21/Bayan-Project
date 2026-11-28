@@ -681,9 +681,9 @@ def main() -> None:
     if sys.argv[1:] == ["all"]:
         run_all()
         return
-    # «pilot»: الدفعة التجريبية (40 شركة). «holdout»: 20 شركة لم تُستخدم في أي إصلاح، للقياس النزيه.
+    # «pilot»: الدفعة التجريبية (40 شركة). «holdout» و«holdout2»: شركات لم تُستخدم في أي إصلاح، للقياس النزيه.
     # وسيط ثانٍ اختياري (v2...) لإعادة التشغيل في ملف منفصل بعد إصلاح
-    if sys.argv[1:2] in (["pilot"], ["holdout"]):
+    if sys.argv[1:2] in (["pilot"], ["holdout"], ["holdout2"]):
         from bayan.ingest.tadawul import TADAWUL_RAW, load_filings
 
         name = sys.argv[1]

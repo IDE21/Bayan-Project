@@ -1,0 +1,246 @@
+<title>تقرير استخراج بيان</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+/* تخطيط: عمود قراءة واحد، كل قسم سؤال ثم رسم ثم خلاصة */
+:root{
+  --bg:#F6F8F6; --surface:#FFFFFF; --fg:#16231F; --muted:#5B6B65; --line:#D9E2DE;
+  --green:#0F5E4B; --green-soft:#DCEBE5; --gold:#C9A227; --gold-soft:#F5ECCB;
+  --bad:#B4462F; --bad-soft:#F6E1DA; --grey:#9AA8A2;
+  --display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1513; --surface:#16201D; --fg:#E6EEEA; --muted:#9DB0A8; --line:#2A3833;
+  --green:#4FB894; --green-soft:#1C3A31; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; --grey:#6E7F78; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1513; --surface:#16201D; --fg:#E6EEEA; --muted:#9DB0A8; --line:#2A3833;
+  --green:#4FB894; --green-soft:#1C3A31; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; --grey:#6E7F78; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16.5px;line-height:1.8;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--body);font-weight:700;text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:2.3rem;color:var(--green);font-family:var(--display)}
+h2{font-size:1.55rem;margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin-top:22px}
+p{margin:12px 0;max-width:68ch}
+.lead{font-size:1.12rem;color:var(--muted)}
+.meta{color:var(--muted);font-size:.9rem;margin-top:8px}
+.num{font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:28px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-family:var(--display);font-size:1.9rem;line-height:1.2;color:var(--green)}
+.kpi.warn b{color:var(--bad)}
+.kpi span{font-size:.88rem;color:var(--muted)}
+.verdict{background:var(--gold-soft);border-inline-start:4px solid var(--gold);padding:14px 18px;border-radius:6px;margin-top:22px}
+.verdict strong{font-weight:700}
+figure{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
+.scroll{overflow-x:auto}
+svg text{font-family:var(--body);fill:var(--fg)}
+svg .mut{fill:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:.85rem}
+td.n{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.82rem;font-weight:600}
+.ok{background:var(--green-soft);color:var(--green)} .no{background:var(--bad-soft);color:var(--bad)} .mid{background:var(--gold-soft);color:var(--fg)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:10px}
+.step{flex:1 1 130px;min-width:0;background:var(--green-soft);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.step b{display:block;color:var(--green);font-size:1rem}
+.arrow{align-self:center;color:var(--grey);font-size:1.2rem}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.case h3{margin:0 0 8px;font-size:1rem}
+.mock{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:.78rem;background:var(--bg);border-radius:6px;padding:8px 10px;line-height:1.6;overflow-x:auto}
+.mock .hl{background:var(--gold-soft);border-radius:3px;padding:0 2px}
+.mock .x{color:var(--bad);text-decoration:line-through}
+.case p{font-size:.9rem;margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
+ul,ol{padding-inline-start:22px} li{margin:4px 0}
+.note{font-size:.88rem;color:var(--muted)}
+.mock::before{content:"أرقام توضيحية";display:block;direction:rtl;font-family:var(--body);font-size:.72rem;color:var(--muted);margin-bottom:4px}
+.unknown{margin-top:8px;font-size:.95rem}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+
+<h1>هل يقرأ بيان التقارير المالية وحده؟</h1>
+<p class="lead">تقرير الاستخراج الآلي: ثلاث جولات إصلاح، وثلاث عينات من الشركات السعودية المدرجة، و1,475 تقريرًا ماليًا إنجليزيًا قُرئت بلا أي إدخال يدوي.</p>
+<p class="meta">مشروع بيان · 28 نوفمبر 2026 · البيانات مطلوبة من تداول السعودية بموافقة على الاستخدام غير التجاري</p>
+
+<div class="kpis">
+  <div class="kpi"><b class="num">1,475</b><span>تقريرًا قرأها البرنامج آليًا</span></div>
+  <div class="kpi"><b class="num">78</b><span>شركة في 13 قطاعًا</span></div>
+  <div class="kpi warn"><b class="num">74.3%</b><span>تنجح آليًا على شركات لم نرها، والمعيار 85%</span></div>
+  <div class="kpi"><b class="num">5 ث</b><span>وسيط زمن قراءة التقرير الواحد</span></div>
+</div>
+
+<div class="verdict"><strong>الخلاصة:</strong> الاستخراج يصل إلى 86% على الشركات التي أصلحنا عليها، لكنه ينزل إلى نحو 74% على شركات جديدة. لم نبلغ معيار 85% في القياس النزيه، فلا نوسّع للسوق كامل بعد. الإصلاحات القادمة يجب أن تستهدف أنماطًا عامة، لا شركات بعينها.<p class="unknown"><strong>ما لا نعرفه بعد:</strong> كم من التقارير الناجحة في الشركات الجديدة أرقامه صحيحة فعلًا. المراجعة اليدوية التي كشفت خطأين صامتين أُجريت على العينة التجريبية فقط، وقياسها على الشركات الجديدة هو الخطوة التالية.</p></div>
+
+<h2>لماذا هذا مهم</h2>
+<p>بيان يتنبأ باتجاه أرباح الشركات السعودية في الربع القادم. النموذج يحتاج أرقامًا من مئات التقارير المالية، وأغلبها ملفات PDF ممسوحة ضوئيًا. إدخالها يدويًا غير ممكن على مستوى السوق كله، فالسؤال: كم تقريرًا يستطيع البرنامج قراءته وحده بدقة؟</p>
+<p>اتفقنا على المعيار قبل أن نرى النتائج: <strong>إذا نجح 85% من التقارير آليًا، نستخرج السوق كامل.</strong> وإلا نصلح أكثر الأخطاء تكرارًا ونعيد القياس.</p>
+
+<h2>كيف يقرأ البرنامج التقرير</h2>
+<div class="flow">
+  <div class="step"><b>التنزيل</b>تقارير ربعية وسنوية من موقع تداول</div><span class="arrow">←</span>
+  <div class="step"><b>القراءة</b>طبقة النص، أو OCR للصفحات الممسوحة</div><span class="arrow">←</span>
+  <div class="step"><b>الصفوف</b>تجميع الكلمات في أسطر وأعمدة</div><span class="arrow">←</span>
+  <div class="step"><b>القوائم</b>إيجاد الميزانية وقائمة الدخل</div><span class="arrow">←</span>
+  <div class="step"><b>الأرقام</b>الإيرادات وصافي الربح والأصول وحقوق الملكية</div>
+</div>
+<h3>ثلاث بوابات قبل أن نقبل الرقم</h3>
+<div class="flow">
+  <div class="step" style="background:var(--gold-soft)"><b style="color:var(--fg)">1. فحص الميزانية</b>الأصول = المطلوبات + حقوق الملكية</div>
+  <div class="step" style="background:var(--gold-soft)"><b style="color:var(--fg)">2. فحص صافي الربح</b>الإجمالي = حصة المساهمين + حقوق الأقلية</div>
+  <div class="step" style="background:var(--gold-soft)"><b style="color:var(--fg)">3. فحص السنة التالية</b>الرقم يطابق عمود المقارنة في تقرير السنة اللاحقة</div>
+</div>
+<p class="note">التقرير «ينجح آليًا» إذا وُجدت القوائم ومرّ من البوابتين الأولى والثانية. ويكون «نظيفًا» إذا مرّ من الثالثة أيضًا.</p>
+
+<h2>ثلاث عينات، ولكل واحدة دور</h2>
+<div class="scroll"><table>
+<tr><th>العينة</th><th>الشركات</th><th>التقارير</th><th>دورها</th></tr>
+<tr><td>التجريبية</td><td class="n">40</td><td class="n">760</td><td>نطوّر عليها الإصلاحات</td></tr>
+<tr><td>غير مرئية (أ)</td><td class="n">20</td><td class="n">380</td><td>قياس نزيه بعد الجولة الثانية، ثم استُخدمت في الجولة الثالثة</td></tr>
+<tr><td>غير مرئية (ب)</td><td class="n">18</td><td class="n">335</td><td>قياس نزيه بعد الجولة الثالثة</td></tr>
+</table></div>
+<p class="note">«غير مرئية» تعني أن الكود لم يُعدّل على أي شركة فيها قبل القياس. اخترنا الشركات يدويًا لتغطي قطاعات لم تُغطَّ قبلها، فهي ليست عينة عشوائية. واستبعدنا من العينة (ب) شركتين لم نجد لهما تقارير منشورة في تداول.</p>
+<p>القياس على العينة التي أصلحنا عليها يجمّل النتيجة دائمًا، لأن الإصلاح فُصّل على أخطائها. لذلك نقيس بعد كل جولة على شركات لم يرها الكود.</p>
+
+<h2>الفجوة بين ما أصلحناه وما لم نره</h2>
+<figure><div class="scroll"><svg id="trend" viewBox="0 0 760 330" width="100%" role="img" aria-label="تطور نسبة النجاح الآلي عبر الجولات"></svg></div>
+<div class="legend"><span><i style="background:var(--green)"></i>العينة التجريبية (أصلحنا عليها)</span><span><i style="background:var(--gold)"></i>شركات لم يرها الكود عند القياس</span><span><i style="background:var(--grey)"></i>العينة (أ) بعد الإصلاح عليها، فلم تعد نزيهة</span></div>
+<figcaption>نسبة التقارير التي تنجح آليًا. الخط المنقط معيار 85%. النقاط الذهبية عينات مختلفة، فلا تُقرأ كخط واحد.</figcaption></figure>
+<p>العينة التجريبية تجاوزت المعيار بعد الجولة الثانية. لكن أول قياس على شركات جديدة جاء أقل بنحو 10 نقاط. أصلحنا الجولة الثالثة على تلك الشركات فارتفعت إلى 80.8%، ثم قسنا على عينة ثانية لم نرها فجاءت 74.3%. <strong>النجاح الحقيقي على السوق اليوم بين 74% و76%.</strong></p>
+
+<figure><div class="scroll"><svg id="clean" viewBox="0 0 760 250" width="100%" role="img" aria-label="الفرق بين ينجح آليًا ونظيف"></svg></div>
+<figcaption>من «ينجح آليًا» إلى «نظيف»: الجزء الذهبي تقارير مرّت من الفحوص المحاسبية لكنها تتعارض مع تقرير السنة التالية.</figcaption></figure>
+<p>نحو 12 نقطة تسقط في البوابة الثالثة في كل عينة. هذه أرقام متماسكة داخل تقريرها، لكن أحدها مقروء خطأ. لهذا لا نعتمد على الفحوص المحاسبية وحدها.</p>
+
+<h2>أين ينجح وأين يتعثر</h2>
+<figure><div class="scroll"><svg id="sectors" viewBox="0 0 760 520" width="100%" role="img" aria-label="النجاح حسب القطاع"></svg></div>
+<div class="legend"><span><i style="background:var(--green)"></i>نظيف</span><span><i style="background:var(--gold)"></i>ينجح آليًا لكن يتعارض مع السنة التالية</span><span><i style="background:var(--line)"></i>يفشل</span></div>
+<figcaption>العينة غير المرئية (ب)، 335 تقريرًا، حسب القطاع. العدد بجانب كل قطاع هو عدد التقارير.</figcaption></figure>
+<ul>
+<li><strong>الأقوى:</strong> المرافق والطاقة نجحت كل تقاريرهما، والاستهلاكي 92%، والقطاع المالي 89%.</li>
+<li><strong>الأضعف:</strong> الرعاية الصحية 42% والأسمنت 53%. في القطاعين شركات تطبع قوائمها بشكل لم يمرّ علينا بعد.</li>
+<li><strong>التأمين:</strong> ينجح آليًا 79%، لكن النظيف 53% فقط. قوائم التأمين تفصل نتائج المساهمين عن عمليات التأمين، فتلتبس الأرقام.</li>
+</ul>
+<p class="note">الفشل غير موزع بالتساوي. لو استبعدنا التقارير الفاشلة ببساطة، لصار الأسمنت والرعاية الصحية أقل تمثيلًا في بيانات النموذج.</p>
+
+<h2>لماذا يفشل التقرير</h2>
+<figure><div class="scroll"><svg id="reasons" viewBox="0 0 760 300" width="100%" role="img" aria-label="أسباب الفشل"></svg></div>
+<div class="legend" id="rleg"></div>
+<figcaption>توزيع التقارير الفاشلة على أول سبب فشل، كنسبة مئوية من تقارير كل عينة.</figcaption></figure>
+<p>في البداية كان «لم نجد صافي الربح» أكبر سبب بفارق واضح. بعد الجولات الثلاث تقلّص، وصارت الأسباب متقاربة الحجم. هذا يعني أن الأخطاء السهلة المتكررة انتهت، وما بقي أنماط متفرقة تحتاج إصلاحات عامة.</p>
+
+<h2>أمثلة لما أصلحناه</h2>
+<p class="note">الأرقام في هذه الأمثلة توضيحية لشرح شكل الخطأ، وليست منقولة من تقرير أي شركة.</p>
+<div class="cases">
+  <div class="case"><h3>أرقام في سطر فوق اسم البند</h3>
+    <div class="mock">                1,234,567   1,198,004<br>Total assets</div>
+    <p>طبقة النص تضع الأرقام قبل التسمية بسطر، فتبقى «Total assets» بلا رقم. <b>الإصلاح:</b> ندمج سطر أرقام بلا تسمية مع سطر تسمية بلا أرقام إذا كانا أقرب من تباعد الأسطر العادي.</p></div>
+  <div class="case"><h3>تسمية منكسرة على سطرين</h3>
+    <div class="mock">Net profit attributable to<br><span class="hl">shareholders of the company</span>   84,120</div>
+    <p>السطر الثاني يبدأ بحرف صغير، فهو تكملة وليس بندًا جديدًا. <b>الإصلاح:</b> نلصقه بالسطر الذي قبله.</p></div>
+  <div class="case"><h3>«الربح التشغيلي» قُرئ صافي ربح</h3>
+    <div class="mock"><span class="x">Operating profit for the period</span>   61,200<br><span class="hl">Profit for the period</span>             48,900</div>
+    <p>خطأ صامت مرّ من كل الفحوص، ووجدناه بالمراجعة اليدوية في 18 تقريرًا لشركة واحدة. <b>الإصلاح:</b> نستبعد الربح الإجمالي والتشغيلي وربح العمليات المتوقفة.</p></div>
+  <div class="case"><h3>صفحة مطبوعة بالعرض</h3>
+    <svg viewBox="0 0 220 90" width="100%" aria-hidden="true"><rect x="10" y="10" width="70" height="70" rx="4" fill="var(--bad-soft)"/><g transform="rotate(90 45 45)"><rect x="20" y="25" width="50" height="4" fill="var(--bad)"/><rect x="20" y="35" width="40" height="4" fill="var(--bad)"/><rect x="20" y="45" width="46" height="4" fill="var(--bad)"/></g><text x="110" y="50" font-size="18" class="mut">←</text><rect x="140" y="10" width="70" height="70" rx="4" fill="var(--green-soft)"/><rect x="150" y="25" width="50" height="4" fill="var(--green)"/><rect x="150" y="35" width="40" height="4" fill="var(--green)"/><rect x="150" y="45" width="46" height="4" fill="var(--green)"/></svg>
+    <p>OCR يخرج حروفًا بلا معنى. <b>الإصلاح:</b> إذا كثرت الكلمات وقلّت الكلمات الإنجليزية الشائعة، ندوّر الصفحة 90 أو 270 درجة ونأخذ القراءة الأوضح.</p></div>
+  <div class="case"><h3>عنوان القائمة بصيغة أخرى</h3>
+    <div class="mock">STATEMENT OF PROFIT <span class="hl">AND</span> LOSS AND OTHER<br><span class="hl">COMPERHENSIVE</span> INCOME</div>
+    <p>كنا نقبل «or» فقط، والخطأ الإملائي في المصدر نفسه. <b>الإصلاح:</b> نقبل الصيغتين ونتحمّل الخطأ الإملائي.</p></div>
+  <div class="case"><h3>«إجمالي حقوق الملكية» الخطأ</h3>
+    <div class="mock"><span class="x">Total equity before Mudaraba instrument</span><br><span class="hl">Total equity</span></div>
+    <p>شركة واحدة فشلت في فحص الميزانية في كل تقاريرها الـ18 لهذا السبب. <b>الإصلاح:</b> نفضّل الإجمالي النهائي على «قبل» و«العائد لمساهمي الشركة».</p></div>
+</div>
+
+<h2>ماذا يعني هذا للنموذج</h2>
+<p>النموذج الحالي مبني على الشركات العشرين الأصلية التي راجعنا أرقامها. يتنبأ هل يرتفع صافي الربح في الربع القادم، ويُقاس على أرباع لم يتدرّب عليها.</p>
+<figure><div class="scroll"><svg id="auc" viewBox="0 0 760 270" width="100%" role="img" aria-label="مقارنة النماذج بمقياس AUC"></svg></div>
+<figcaption>AUC على 160 مثال تحقق. 0.5 تعني تخمينًا عشوائيًا. الخط الذهبي فترة الثقة 95% لتفوق XGBoost على خط الثبات.</figcaption></figure>
+<p>XGBoost أعلى من أفضل خط أساس بـ 0.05، لكن فترة الثقة للفرق من −0.01 إلى +0.11 فتشمل الصفر. <strong>التفوق غير مثبت بعد.</strong> العينة صغيرة، وتوسيع البيانات إلى السوق كامل هو أقوى طريقة لتضييق هذه الفترة. لذلك جودة الاستخراج هي الطريق المباشر لتحسين النموذج.</p>
+
+<h2>القرار والخطوات التالية</h2>
+<div class="verdict"><strong>لا نستخرج السوق كامل بعد.</strong> القياس النزيه 74.3%، والمعيار 85%.</div>
+<ol>
+<li><strong>إصلاحات عامة لا خاصة:</strong> أكبر الأسباب الآن فحص الميزانية وغياب الميزانية. نبحث فيها عن أنماط تتكرر عبر شركات مختلفة، ونرفض أي إصلاح يخدم شركة واحدة.</li>
+<li><strong>قارئ خاص لقوائم التأمين:</strong> لرفع النظيف فيه من 53%.</li>
+<li><strong>مراجعة يدوية بعد كل جولة:</strong> عينة عشوائية من 40 تقريرًا ناجحًا، لأن الخطأ الصامت لا تلتقطه الفحوص.</li>
+<li><strong>عينة نزيهة جديدة لكل قياس:</strong> لا نقيس مرتين على شركات أصلحنا عليها.</li>
+<li><strong>بديل إذا لم نبلغ المعيار:</strong> نستخرج السوق ونستبعد التقارير غير النظيفة، ونوثّق أثر الاستبعاد على كل قطاع.</li>
+</ol>
+
+<h2>حدود العمل</h2>
+<ul>
+<li><strong>الدقة غير مقيسة على الشركات الجديدة:</strong> «ينجح آليًا» يعني أن الفحوص مرّت، لا أن الرقم صحيح بالضرورة.</li>
+<li><strong>العينات صغيرة وغير عشوائية:</strong> 38 شركة غير مرئية في المجموع، اخترناها لتنويع القطاعات. نسب القطاعات الصغيرة (17 إلى 19 تقريرًا) تتغير كثيرًا بتقرير أو اثنين.</li>
+<li><strong>التقارير الإنجليزية فقط:</strong> لم نقس التقارير العربية بعد.</li>
+<li><strong>التنزيل يدوي عبر المتصفح:</strong> موقع تداول لا يتيح التنزيل الآلي، وهذا هو الاختناق الحقيقي قبل الاستخراج.</li>
+<li><strong>النموذج مبني على 20 شركة فقط،</strong> وتفوقه على خط الثبات غير مثبت إحصائيًا.</li>
+</ul>
+
+<h2>عن البيانات</h2>
+<p class="note">التقارير المالية مطلوبة من تداول السعودية، ووافقت على استخدامها لأغراض غير تجارية. لا تُنشر الملفات ولا الأرقام المستخرجة منها، والتقرير يعرض نسبًا وأعدادًا مجمّعة فقط. الكود كاملًا في المستودع. التقارير نفسها غير منشورة، فإعادة إنتاج الأرقام تحتاج تنزيلها من موقع تداول ثم تشغيل <span dir="ltr">bayan.extract.pilot</span> على كل عينة.</p>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const css=v=>`var(--${v})`;
+
+// 1) trend
+(()=>{const s=document.getElementById('trend');const L=60,R=730,T=20,B=270;
+const xs=["البداية","الجولة الأولى","الجولة الثانية","الجولة الثالثة"];const X=i=>R-(i*(R-L)/3);const Y=v=>B-(v-60)/(95-60)*(B-T);
+for(let v=60;v<=95;v+=5){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:css('line'),'stroke-width':1});el(s,'text',{x:R+8,y:Y(v)+4,'font-size':12,class:'mut','text-anchor':'start'},v+'%')}
+el(s,'line',{x1:L,x2:R,y1:Y(85),y2:Y(85),stroke:css('bad'),'stroke-width':1.5,'stroke-dasharray':'5 5'});el(s,'text',{x:L,y:Y(85)-6,'font-size':12,fill:css('bad'),'text-anchor':'start'},'المعيار 85%');
+xs.forEach((t,i)=>el(s,'text',{x:X(i),y:B+24,'font-size':13,'text-anchor':'middle',class:'mut'},t));
+const pilot=[74.2,79.3,85.9,86.2];
+el(s,'polyline',{points:pilot.map((v,i)=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:css('green'),'stroke-width':3});
+pilot.forEach((v,i)=>{el(s,'circle',{cx:X(i),cy:Y(v),r:5,fill:css('green')});el(s,'text',{x:X(i),y:Y(v)-11,'font-size':12.5,'text-anchor':'middle','font-weight':600},v+'%')});
+el(s,'line',{x1:X(2),x2:X(3),y1:Y(76.1),y2:Y(80.8),stroke:css('grey'),'stroke-width':2,'stroke-dasharray':'3 4'});
+el(s,'circle',{cx:X(3),cy:Y(80.8),r:5,fill:css('grey')});el(s,'text',{x:X(3)+10,y:Y(80.8)+4,'font-size':12,'text-anchor':'end',class:'mut'},'80.8%');
+[[2,76.1,'76.1%','غير مرئية (أ)'],[3,74.3,'74.3%','غير مرئية (ب)']].forEach(([i,v,l,n])=>{el(s,'circle',{cx:X(i),cy:Y(v),r:7,fill:css('gold')});el(s,'text',{x:X(i),y:Y(v)+22,'font-size':12.5,'text-anchor':'middle','font-weight':600},l);el(s,'text',{x:X(i),y:Y(v)+37,'font-size':11,'text-anchor':'middle',class:'mut'},n)});
+})();
+
+// 2) auto vs clean
+(()=>{const s=document.getElementById('clean');const rows=[["التجريبية بعد الجولة الثالثة",86.2,77.1],["غير مرئية (أ)، قبل الإصلاح عليها",76.1,61.3],["غير مرئية (ب)",74.3,61.8]];
+const L=20,R=500,W=R-L;rows.forEach(([n,a,c],i)=>{const y=20+i*72;el(s,'text',{x:740,y:y+20,'font-size':13.5,'text-anchor':'end'},n);
+el(s,'rect',{x:L,y:y+6,width:W,height:24,rx:4,fill:css('line')});
+el(s,'rect',{x:R-W*a/100,y:y+6,width:W*a/100,height:24,rx:4,fill:css('gold')});
+el(s,'rect',{x:R-W*c/100,y:y+6,width:W*c/100,height:24,rx:4,fill:css('green')});
+el(s,'text',{x:R-W*c/100+8,y:y+23,'font-size':12,'text-anchor':'start',fill:css('bg'),'font-weight':600},'نظيف '+c+'%');
+el(s,'text',{x:R-W*a/100-6,y:y+50,'font-size':12,'text-anchor':'start',class:'mut'},'ينجح آليًا '+a+'%')});
+})();
+
+// 3) sectors
+(()=>{const s=document.getElementById('sectors');const d=[["المرافق",17,100,76.5],["الطاقة",19,100,63.2],["الاستهلاكي",38,92.1,89.5],["المالي",19,89.5,78.9],["الاتصالات",19,84.2,84.2],["التأمين",47,78.7,53.2],["النقل",33,75.8,69.7],["المواد",19,68.4,63.2],["العقار",38,60.5,50],["الأسمنت",57,52.6,45.6],["الرعاية الصحية",19,42.1,31.6]];
+const L=20,R=560,W=R-L;const X=v=>R-W*v/100;
+[0,50,85,100].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:8,y2:d.length*44+6,stroke:v==85?css('bad'):css('line'),'stroke-dasharray':v==85?'4 4':'0'});el(s,'text',{x:X(v),y:d.length*44+24,'font-size':11.5,'text-anchor':'middle',class:'mut'},v+'%')});
+d.forEach(([n,k,a,c],i)=>{const y=12+i*44;el(s,'text',{x:740,y:y+19,'font-size':14,'text-anchor':'end'},n);el(s,'text',{x:600,y:y+19,'font-size':11.5,'text-anchor':'end',class:'mut'},k);
+el(s,'rect',{x:L,y:y+4,width:W,height:22,rx:3,fill:css('line')});el(s,'rect',{x:X(a),y:y+4,width:W*a/100,height:22,rx:3,fill:css('gold')});el(s,'rect',{x:X(c),y:y+4,width:W*c/100,height:22,rx:3,fill:css('green')});
+el(s,'text',{x:X(a)-6,y:y+20,'font-size':12,'text-anchor':'end','font-weight':600},Math.round(a)+'%')});
+})();
+
+// 4) reasons stacked
+(()=>{const s=document.getElementById('reasons');const keys=[["no_net_income","لم نجد صافي الربح","bad"],["no_balance_sheet","لم نجد الأصول","gold"],["balance_check","فشل فحص الميزانية","green"],["net_income_check","فشل فحص صافي الربح","grey"],["no_statements","لم نجد القوائم","muted"]];
+const rows=[["التجريبية، البداية",760,{no_net_income:68,no_balance_sheet:36,balance_check:33,no_statements:32,net_income_check:27}],["التجريبية، الجولة الثالثة",760,{net_income_check:44,no_balance_sheet:20,balance_check:16,no_net_income:14,no_statements:11}],["غير مرئية (أ)",380,{no_net_income:26,no_statements:19,balance_check:17,no_balance_sheet:15,net_income_check:14}],["غير مرئية (ب)",335,{balance_check:23,no_balance_sheet:19,net_income_check:16,no_net_income:15,no_statements:13}]];
+const R=740;rows.forEach(([n,tot,r],i)=>{const y=i*70-4;el(s,'text',{x:740,y:y+20,'font-size':13.5,'text-anchor':'end'},n);let x=R;let sum=0;
+keys.forEach(([k,,c])=>{const p=(r[k]||0)/tot*100;sum+=p;const w=p*24;el(s,'rect',{x:x-w,y:y+28,width:w,height:24,fill:css(c)});if(p>=2.5)el(s,'text',{x:x-w/2,y:y+45,'font-size':11,'text-anchor':'middle',fill:css('bg'),'font-weight':600},p.toFixed(1));x-=w});
+el(s,'text',{x:x-8,y:y+45,'font-size':12.5,'text-anchor':'end','font-weight':600},sum.toFixed(1)+'% فشل')});
+const lg=document.getElementById('rleg');keys.forEach(([,t,c])=>{lg.insertAdjacentHTML('beforeend',`<span><i style="background:var(--${c})"></i>${t}</span>`)});
+})();
+
+// 5) AUC
+(()=>{const s=document.getElementById('auc');const d=[["النسبة الغالبة",.494],["اتجاه الربع نفسه من السنة الماضية",.486],["انحدار لوجستي",.666],["اتجاه هذا الربع",.678],["الثبات (أفضل خط أساس)",.685],["XGBoost",.737]];
+const L=20,R=500,W=R-L,X=v=>R-W*(v-.4)/(.8-.4);
+[.4,.5,.6,.7,.8].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:6,y2:d.length*36+4,stroke:css('line')});el(s,'text',{x:X(v),y:d.length*36+22,'font-size':11.5,'text-anchor':'middle',class:'mut'},v.toFixed(1))});
+d.forEach(([n,v],i)=>{const y=8+i*36;const top=i==d.length-1;el(s,'text',{x:740,y:y+17,'font-size':13.5,'text-anchor':'end','font-weight':top?700:400},n);
+el(s,'rect',{x:X(v),y:y+3,width:R-X(v),height:20,rx:3,fill:top?css('green'):(i==4?css('gold'):css('grey'))});el(s,'text',{x:X(v)-6,y:y+18,'font-size':12,'text-anchor':'end','font-weight':600},v.toFixed(2))});
+const y=8+5*36+30;})();
+</script>
