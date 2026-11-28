@@ -94,3 +94,18 @@ def test_statement_titles_with_ocr_glue():
     assert _IS.search("CONDENSED CONSOLIDATED STATEMENT OF PROFIT ORLOSS FOR THE THREE-MONTH")
     assert _IS.search("STATEMENT OF PROFT OR LOSS")
     assert _BS.search("STATEMENT OFFINANCIAL POSITION")
+
+
+def test_pick_net_income_period_profit_label():
+    rows = [_r("Gross profit", 200000), _r("Period profit", 87040811), _r("Other comprehensive income", 5000)]
+    total, _, _, _ = pick_net_income(rows)
+    assert total.values[0] == 87040811
+
+
+def test_comprehensive_income_used_only_without_income_statement():
+    from bayan.extract.fields import statement_rows
+
+    ci = Page(5, "ocr", "CONDENSED INTERIM STATEMENT OF COMPREHENSIVE INCOME", [_r("Profit for the period", 10)])
+    pl = Page(4, "ocr", "CONDENSED INTERIM STATEMENT OF PROFIT OR LOSS", [_r("Profit for the period", 7)])
+    assert [r.values[0] for r in statement_rows([ci])["is"]] == [10]
+    assert [r.values[0] for r in statement_rows([pl, ci])["is"]] == [7]

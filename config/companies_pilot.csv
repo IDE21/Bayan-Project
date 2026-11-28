@@ -1,0 +1,41 @@
+ticker,name_ar,name_en,sector,verified
+1030,البنك السعودي للاستثمار,Saudi Investment Bank,banks,no
+1140,بنك البلاد,Bank Albilad,banks,no
+1020,بنك الجزيرة,Bank AlJazira,banks,no
+3010,أسمنت العربية,Arabian Cement,cement,no
+3020,أسمنت اليمامة,Yamama Cement,cement,no
+3030,أسمنت السعودية,Saudi Cement,cement,no
+3040,أسمنت القصيم,Qassim Cement,cement,no
+3050,أسمنت الجنوب,Southern Province Cement,cement,no
+3060,أسمنت ينبع,Yanbu Cement,cement,no
+7010,إس تي سي,stc,telecom,no
+7020,موبايلي,Etihad Etisalat (Mobily),telecom,no
+7030,زين السعودية,Zain KSA,telecom,no
+7040,عذيب للاتصالات,Etihad Atheeb Telecom,telecom,no
+2222,أرامكو السعودية,Saudi Aramco,energy,no
+4030,البحري,Bahri,energy,no
+4200,الدريس,Aldrees,energy,no
+5110,السعودية للكهرباء,Saudi Electricity,utilities,no
+2082,أكوا باور,ACWA Power,utilities,no
+1211,معادن,Ma'aden,materials,no
+2250,المجموعة السعودية للاستثمار الصناعي,Saudi Industrial Investment Group,materials,no
+1320,أنابيب الصلب,Saudi Steel Pipe,materials,no
+2001,كيمانول,Methanol Chemicals (Chemanol),materials,no
+4300,دار الأركان,Dar Al Arkan,real_estate,no
+4250,جبل عمر,Jabal Omar,real_estate,no
+4020,العقارية,Saudi Real Estate,real_estate,no
+4013,سليمان الحبيب,Dr. Sulaiman Al Habib,healthcare,no
+4004,دله الصحية,Dallah Healthcare,healthcare,no
+4002,المواساة,Mouwasat,healthcare,no
+4005,رعاية,National Medical Care,healthcare,no
+2050,صافولا,Savola,consumer,no
+2270,سدافكو,SADAFCO,consumer,no
+6010,نادك,NADEC,consumer,no
+8010,التعاونية,Tawuniya,insurance,no
+8210,بوبا العربية,Bupa Arabia,insurance,no
+8230,تكافل الراجحي,Al Rajhi Takaful,insurance,no
+8030,ميدغلف,MedGulf,insurance,no
+2040,الخزف السعودي,Saudi Ceramic,capital_goods,no
+1302,بوان,Bawan,capital_goods,no
+4031,الخدمات الأرضية,Saudi Ground Services,transport,no
+1810,سيرا,Seera,transport,no

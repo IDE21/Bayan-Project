@@ -233,6 +233,9 @@ def build_rows(words: list[Word], width: float, page_no: int, split: bool = True
 # OCR قد يلصق الكلمات («PROFIT ORLOSS») أو يخطئ حرفًا («PROFT»)
 _BS = re.compile(r"statement ?of ?financial ?position|balance ?sheet", re.I)
 _IS = re.compile(r"statement ?of ?(prof\w* ?or ?loss|income|operations)|income ?statement", re.I)
+# بعض الشركات تدمج الدخل والدخل الشامل في قائمة واحدة بعنوان «الدخل الشامل» (الدريس).
+# نقبلها احتياطًا فقط إن لم نجد قائمة دخل مستقلة، لأن غيرها يضع الدخل الشامل بعد قائمة الدخل.
+_CI = re.compile(r"statement ?of ?(profit ?or ?loss ?and ?other ?)?comprehensive ?income", re.I)
 _STOP = re.compile(r"statement of cash flows?|statement of changes in (shareholders'? )?equity", re.I)
 
 
@@ -277,6 +280,7 @@ def statement_rows(pages: list[Page]) -> dict[str, list[Row]]:
     صفحة القائمة: عنوانها في رأسها وفيها أعمدة أرقام. القائمة قد تمتد لصفحة تالية (continued).
     """
     out: dict[str, list[Row]] = {"bs": [], "is": []}
+    ci: list[Row] = []
     for p in pages:
         head = _head(p.text)
         if _STOP.search(head) and not (_BS.search(head) or _IS.search(head)):
@@ -289,6 +293,10 @@ def statement_rows(pages: list[Page]) -> dict[str, list[Row]]:
             out["bs"] += p.rows
         if _IS.search(head) and not _BS.search(head[:200]):
             out["is"] += p.rows
+        elif _CI.search(head) and not _BS.search(head[:200]):
+            ci += p.rows
+    if not out["is"]:
+        out["is"] = ci
     return out
 
 
@@ -349,6 +357,9 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
     if not totals:
         totals = _all(rows, r"^net (income|profit|\(loss\)|loss)",
                       exclude=r"before|comprehensive|per share|financing|investment|other|attributable|fee|special")
+    if not totals:  # «Period profit» / «Profit of the period» (أسمنت الجنوب)
+        totals = _all(rows, r"^(net )?((period|year|quarter)('?s)? (net )?(profit|income|loss)|(profit|income|loss) of the (period|year))",
+                      exclude=r"before|comprehensive|per share|attributable|other")
     total = totals[0] if totals else None
     owners = nci = None
     start = None
@@ -542,20 +553,28 @@ def evaluate() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run_all() -> pd.DataFrame:
-    """كل التقارير (النسخ الإنجليزية): الحقول ونتيجة الفحوص. لا مرجع هنا، فالفحوص هي المقياس."""
+def run_all(filings_csv=None, out_csv=None) -> pd.DataFrame:
+    """كل التقارير (النسخ الإنجليزية): الحقول ونتيجة الفحوص. لا مرجع هنا، فالفحوص هي المقياس.
+
+    يكمل من حيث توقف: التقرير المكتوب في out_csv لا يُعاد. ويسجّل زمن كل تقرير بالثواني.
+    """
+    import time
+
     from bayan.ingest.tadawul import FILINGS_CSV, TADAWUL_RAW
 
-    filings = pd.read_csv(FILINGS_CSV, dtype={"ticker": str})
+    filings = pd.read_csv(filings_csv or FILINGS_CSV, dtype={"ticker": str})
     filings = filings[filings.kind.isin(["annual", "quarter"])]
-    out_csv = INTERIM / "fields_all.csv"
+    out_csv = out_csv or INTERIM / "fields_all.csv"
     done = set(pd.read_csv(out_csv, dtype=str).file) if out_csv.exists() else set()
     for rec in filings.itertuples():
         if rec.file_en in done:
             continue
         path = TADAWUL_RAW / rec.ticker / rec.file_en
+        if not path.exists():
+            continue  # لم يُنزَّل بعد: يُقرأ في تشغيل لاحق
         base = {"ticker": rec.ticker, "kind": rec.kind, "fiscal_year": rec.fiscal_year,
                 "fiscal_quarter": rec.fiscal_quarter, "published_at": rec.published_at, "file": rec.file_en}
+        t0 = time.time()
         try:
             x = extract(path, cache_key=path.stem)
             row = {**base, **{k: x[k] for k in (*FIELDS, *(f"{f}_prev" for f in FIELDS), *BS_KEYS,
@@ -564,6 +583,7 @@ def run_all() -> pd.DataFrame:
                    "eps_check": x["checks"]["eps"], "error": ""}
         except Exception as e:  # noqa: BLE001
             row = {**base, "error": str(e)[:200]}
+        row["seconds"] = round(time.time() - t0, 1)
         pd.DataFrame([row]).to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
         print(rec.ticker, rec.file_en, row.get("balance"), row.get("ni_check"), flush=True)
     return pd.read_csv(out_csv, dtype={"ticker": str})
@@ -574,6 +594,14 @@ def main() -> None:
 
     if sys.argv[1:] == ["all"]:
         run_all()
+        return
+    if sys.argv[1:2] == ["pilot"]:  # الدفعة التجريبية: 40 شركة جديدة، آليًا بالكامل. «pilot v2»: إعادة بعد الإصلاح
+        from bayan.ingest.tadawul import TADAWUL_RAW, load_filings
+
+        tag = f"_{sys.argv[2]}" if len(sys.argv) > 2 else ""
+        filings_csv = INTERIM / "filings_pilot.csv"
+        load_filings(TADAWUL_RAW / "manifest_pilot.json").to_csv(filings_csv, index=False)
+        run_all(filings_csv, INTERIM / f"fields_pilot{tag}.csv")
         return
     res = evaluate()
     res.to_csv(INTERIM / "fields_eval.csv", index=False)
