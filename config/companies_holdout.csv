@@ -1,0 +1,21 @@
+ticker,name_en,sector,verified
+8060,Walaa Cooperative Insurance,insurance,no
+8050,Salama Cooperative Insurance,insurance,no
+8012,Aljazira Takaful,insurance,no
+3080,Eastern Province Cement,cement,no
+3090,Tabuk Cement,cement,no
+2060,National Industrialization (Tasnee),materials,no
+2170,Alujain,materials,no
+4240,Cenomi Retail,consumer,no
+4008,Saudi Company for Hardware (SACO),consumer,no
+6002,Herfy Food Services,consumer,no
+2281,Tanmiah Food,consumer,no
+4220,Emaar The Economic City,real_estate,no
+4090,Taiba Investments,real_estate,no
+7203,Elm,telecom,no
+7202,Arabian Internet and Communications Services (solutions),telecom,no
+4260,United International Transportation (Budget),transport,no
+4040,Saudi Public Transport (SAPTCO),transport,no
+4007,Al Hammadi Holding,healthcare,no
+1212,Astra Industrial Group,capital_goods,no
+2320,Al-Babtain Power and Telecommunication,capital_goods,no

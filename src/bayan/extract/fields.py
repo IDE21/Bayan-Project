@@ -652,13 +652,16 @@ def main() -> None:
     if sys.argv[1:] == ["all"]:
         run_all()
         return
-    if sys.argv[1:2] == ["pilot"]:  # الدفعة التجريبية: 40 شركة جديدة، آليًا بالكامل. «pilot v2»: إعادة بعد الإصلاح
+    # «pilot»: الدفعة التجريبية (40 شركة). «holdout»: 20 شركة لم تُستخدم في أي إصلاح، للقياس النزيه.
+    # وسيط ثانٍ اختياري (v2...) لإعادة التشغيل في ملف منفصل بعد إصلاح
+    if sys.argv[1:2] in (["pilot"], ["holdout"]):
         from bayan.ingest.tadawul import TADAWUL_RAW, load_filings
 
+        name = sys.argv[1]
         tag = f"_{sys.argv[2]}" if len(sys.argv) > 2 else ""
-        filings_csv = INTERIM / "filings_pilot.csv"
-        load_filings(TADAWUL_RAW / "manifest_pilot.json").to_csv(filings_csv, index=False)
-        run_all(filings_csv, INTERIM / f"fields_pilot{tag}.csv")
+        filings_csv = INTERIM / f"filings_{name}.csv"
+        load_filings(TADAWUL_RAW / f"manifest_{name}.json").to_csv(filings_csv, index=False)
+        run_all(filings_csv, INTERIM / f"fields_{name}{tag}.csv")
         return
     res = evaluate()
     res.to_csv(INTERIM / "fields_eval.csv", index=False)

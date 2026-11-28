@@ -77,12 +77,17 @@ def main() -> None:
     """بلا وسيط: الاستخراج الأول. «v2»: بعد إصلاح أكثر خطأين تكرارًا."""
     import sys
 
-    tag = sys.argv[1] if len(sys.argv) > 1 else ""
-    path = INTERIM / (f"fields_pilot_{tag}.csv" if tag else "fields_pilot.csv")
+    # «holdout»: الشركات العشرون غير المستخدمة في الإصلاح
+    args = sys.argv[1:]
+    name = "holdout" if args[:1] == ["holdout"] else "pilot"
+    if args[:1] == ["holdout"]:
+        args = args[1:]
+    tag = args[0] if args else ""
+    path = INTERIM / (f"fields_{name}_{tag}.csv" if tag else f"fields_{name}.csv")
     df = pd.read_csv(path, dtype={"ticker": str})
-    sectors = pd.read_csv(ROOT / "config" / "companies_pilot.csv", dtype={"ticker": str}).set_index("ticker").sector
+    sectors = pd.read_csv(ROOT / "config" / f"companies_{name}.csv", dtype={"ticker": str}).set_index("ticker").sector
     s = summarize(df, sectors)
-    s.pop("_df").to_csv(INTERIM / f"pilot_reasons{'_' + tag if tag else ''}.csv", index=False)
+    s.pop("_df").to_csv(INTERIM / f"{name}_reasons{'_' + tag if tag else ''}.csv", index=False)
     for k, v in s.items():
         print(k, ":", v.to_string() if isinstance(v, pd.DataFrame) else v)
 
