@@ -77,11 +77,11 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 <div class="kpis">
   <div class="kpi"><b class="num">1,475</b><span>reports read automatically</span></div>
   <div class="kpi"><b class="num">78</b><span>companies in 13 sectors</span></div>
-  <div class="kpi warn"><b class="num">74.3%</b><span>pass automatically on unseen companies; the bar is 85%</span></div>
+  <div class="kpi warn"><b class="num">79.9%</b><span>pass automatically on 18 new companies after round 4; the bar is 85%</span></div>
   <div class="kpi"><b class="num">5 s</b><span>median time to read one report</span></div>
 </div>
 
-<div class="verdict"><strong>Bottom line:</strong> extraction reaches 86% on the companies we tuned on, but drops to about 74% on new companies. The honest measurement does not meet the 85% bar, so we do not extract the whole market yet. The next fixes must target general patterns, not individual companies.<p class="unknown"><strong>Are the passing figures correct?</strong> We manually audited 20 random passing reports from unseen companies: 19 were fully correct (95%; 95% CI 76% to 99%). The single error exposed a recurring pattern in insurance statements, now fixed.</p></div>
+<div class="verdict"><strong>Bottom line:</strong> extraction reaches 88% on the companies we tuned on. On new companies it rose from 74.3% after round 3 to 79.9% after round 4. The 85% bar is not met yet, so we do not extract the whole market. The next fixes must target general patterns, not individual companies.<p class="unknown"><strong>Are the passing figures correct?</strong> We manually audited 20 random passing reports from unseen companies: 19 were fully correct (95%; 95% CI 76% to 99%). The single error exposed a recurring pattern in insurance statements, now fixed.</p></div>
 
 <h2>Why this matters</h2>
 <p>Bayan forecasts whether Saudi listed companies' net income will rise next quarter. The model needs figures from hundreds of financial reports, most of them scanned PDFs. Entering them by hand is not feasible for the whole market, so the question is: how many reports can the program read on its own, accurately?</p>
@@ -189,7 +189,21 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 <tr><td>Unseen (A)</td><td class="n">80.3%</td><td class="n">80.5%</td><td class="n">65.5%</td></tr>
 <tr><td>Unseen (B)</td><td class="n">74.9%</td><td class="n">76.1%</td><td class="n">64.5%</td></tr>
 </table></div>
-<p>The gain is small, 0.3 to 1.2 points, and no previously correct figure changed for the worse. <strong>This does not change the honest measurement:</strong> the fixes were built after seeing all three samples, so none is unseen any more. A fresh fourth sample is needed to measure this round honestly.</p>
+<p>On the three seen samples the gain is small, 0.3 to 1.2 points, and no previously correct figure changed for the worse. Those samples have been seen, so the next section measures this round on a fresh fourth sample.</p>
+
+<h2>Honest measurement after round 4</h2>
+<p>We drew a fourth sample of 18 companies the code had never seen, this time <strong>chosen at random within each sector</strong> rather than by hand. It has 343 financial reports.</p>
+<div class="scroll"><table>
+<tr><th>Measurement</th><th>Pass</th><th>Clean</th><th>Companies at 85%+</th></tr>
+<tr><td>Unseen (B), after round 3</td><td class="n">74.3%</td><td class="n">61.8%</td><td class="n">39%</td></tr>
+<tr><td>Unseen (C), after round 4</td><td class="n"><strong>79.9%</strong></td><td class="n">60.9%</td><td class="n">39%</td></tr>
+</table></div>
+<ul>
+<li><strong>Better, but below the bar.</strong> A company-level bootstrap gives a 95% interval of 72.5% to 87%; the bar is inside it, but the estimate is below it.</li>
+<li><strong>The clean rate did not improve</strong> (60.9%). About a fifth of passing reports still conflict with the following year's report.</li>
+<li><strong>By sector:</strong> cement, energy, materials and financials are above 90%. Weakest: food and transport 63%, real estate 66%, insurance 72%.</li>
+<li>Part of the gap to sample (B) may reflect different companies rather than the fixes alone, since the samples differ.</li>
+</ul>
 
 <h2>Comparison with an off-the-shelf tool: Camelot</h2>
 <p>Do we need a custom reader at all? We tried Camelot, a popular open-source library for extracting tables from PDFs, on 40 random reports that Bayan passed in sample (B). We asked it for a single figure: total assets.</p>
@@ -208,9 +222,9 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 <p>XGBoost beats the best baseline by 0.05, but the 95% confidence interval of the gain, −0.01 to +0.11, includes zero. <strong>The advantage is not yet proven.</strong> The sample is small, and extending the data to the whole market is the strongest way to narrow that interval. Extraction quality is therefore the direct path to a better model.</p>
 
 <h2>Decision and next steps</h2>
-<div class="verdict"><strong>We do not extract the whole market yet.</strong> The honest measurement is 74.3%; the bar is 85%.</div>
+<div class="verdict"><strong>We do not extract the whole market yet.</strong> The latest honest measurement is 79.9%; the bar is 85%.</div>
 <ol>
-<li><strong>A fourth sample to measure round 4:</strong> about 20 new companies, since the three samples are used up.</li>
+<li><strong>Focus on the clean rate:</strong> passing improved, but about a fifth of passing reports conflict with the next year, the biggest risk to the model's data quality.</li>
 <li><strong>General, not specific, fixes:</strong> the largest remaining reasons are the net income check and a missing balance sheet. We look for patterns that recur across different companies and reject any fix that serves one company.</li>
 <li><strong>A dedicated reader for insurance statements:</strong> to lift its clean rate from 53%.</li>
 <li><strong>A manual audit after every round:</strong> a random sample of passing reports. The last audit exposed a recurring error in 82 reports from one example.</li>

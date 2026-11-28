@@ -79,7 +79,7 @@ def main() -> None:
 
     # «holdout»: الشركات العشرون غير المستخدمة في الإصلاح
     args = sys.argv[1:]
-    name = args[0] if args[:1] in (["holdout"], ["holdout2"]) else "pilot"
+    name = args[0] if args[:1] in (["holdout"], ["holdout2"], ["holdout3"]) else "pilot"
     if name != "pilot":
         args = args[1:]
     tag = args[0] if args else ""
