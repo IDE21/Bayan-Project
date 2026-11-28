@@ -101,6 +101,10 @@ def _restated_by_eps(p: pd.DataFrame, tol: float = 0.15) -> set[tuple[str, str]]
         ra, rb = a.prev_in_newer / a.current_in_older, b.prev_in_newer / b.current_in_older
         if abs(ra - rb) <= tol * abs(ra) + 0.05:
             out.add((k[1], "net_income"))
+    # والإيرادات صف مستقل آخر: إذا تغيّرت هي أيضًا بين التقريرين فقائمة الدخل كلها أُعيد إصدارها
+    rev = d[(d.field == "revenue") & (d.diff_pct.abs() >= 1)].set_index(["file", "older_file"])
+    for k in ni.index.intersection(rev.index):
+        out.add((k[1], "net_income"))
     return out
 
 

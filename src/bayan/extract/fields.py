@@ -664,6 +664,10 @@ def checks(x: dict) -> dict[str, bool | None]:
         eps_ok = None
     else:
         eps_ok = abs(eps) < 50 and (own is None or own == 0 or eps == 0 or (eps > 0) == (own > 0))
+    # صافي ربح مبتور: OCR أسقط مجموعات خانات فصار الرقم أصغر من المعقول بآلاف المرات
+    scale = max(abs(v) for v in (x.get("revenue"), ta, 0) if v is not None)
+    if own is not None and own != 0 and abs(own) < 10_000 and abs(own) * 1e5 < scale:
+        ni = False
     return {"balance": bal, "net_income": ni, "eps": eps_ok}
 
 

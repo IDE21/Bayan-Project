@@ -226,3 +226,13 @@ def test_restatement_confirmed_by_eps_is_not_suspect():
     p.loc[1, "prev_in_newer"] = 0.11   # ربحية السهم لم تتغير: الرقم مشكوك فيه
     p.loc[1, "status"] = "match"
     assert field_status(df, p).set_index("field").status["net_income"] == "suspect"
+
+
+
+def test_truncated_net_income_fails_check():
+    from bayan.extract.fields import checks
+    x = {"total_assets": 5e9, "total_equity": 3e9, "total_liabilities": 2e9, "total_liabilities_equity": 5e9,
+         "net_income": 179.0, "nci": None, "net_income_total": 179.0, "revenue": 8e8, "eps": 0.5}
+    assert checks(x)["net_income"] is False
+    x["net_income"] = x["net_income_total"] = 100_179_000.0
+    assert checks(x)["net_income"] is True
