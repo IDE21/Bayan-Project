@@ -207,3 +207,22 @@ def test_reconcile_fixes_only_ocr_like_errors():
 def test_bs_title_split_over_lines():
     from bayan.extract.fields import _BS
     assert _BS.search("INTERIM CONDENSED CONSOLIDATED STATEMENT OF : a\nFINANCIAL POSITION")
+
+
+def test_restatement_confirmed_by_eps_is_not_suspect():
+    import pandas as pd
+    from bayan.extract.consistency import field_status
+    p = pd.DataFrame([
+        {"file": "new", "older_file": "old", "field": "net_income", "status": "differ",
+         "prev_in_newer": -5794571.0, "current_in_older": 12450956.0, "diff_pct": -146.5},
+        {"file": "new", "older_file": "old", "field": "eps", "status": "differ",
+         "prev_in_newer": -0.05, "current_in_older": 0.11, "diff_pct": -145.0},
+    ])
+    df = pd.DataFrame([{"ticker": "1", "file": "old", "fiscal_year": 2024, "fiscal_quarter": 1,
+                        "revenue": None, "net_income": 12450956.0, "eps": 0.11,
+                        "total_assets": None, "total_equity": None}])
+    fs = field_status(df, p).set_index("field").status
+    assert fs["net_income"] == "restated"
+    p.loc[1, "prev_in_newer"] = 0.11   # ربحية السهم لم تتغير: الرقم مشكوك فيه
+    p.loc[1, "status"] = "match"
+    assert field_status(df, p).set_index("field").status["net_income"] == "suspect"

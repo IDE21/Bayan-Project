@@ -80,6 +80,30 @@ def main() -> None:
 
 
 
+def _restated_by_eps(p: pd.DataFrame, tol: float = 0.15) -> set[tuple[str, str]]:
+    """صافي ربح اختلف بين التقريرين، وربحية السهم (مقروءة من صف آخر) اختلفت بالنسبة نفسها.
+
+    هذا توقيع إعادة إصدار القوائم: الرقمان مقروءان صحيحًا، والشركة عدّلت السنة السابقة.
+    يرجع أزواج (التقرير الأقدم، "net_income") التي تُعدّ «معاد إصدارها» لا «مشكوكًا فيها».
+    """
+    if p.empty:
+        return set()
+    d = p[p.status == "differ"]
+    ni = d[d.field == "net_income"].set_index(["file", "older_file"])
+    eps = d[d.field == "eps"].set_index(["file", "older_file"])
+    out = set()
+    for k in ni.index.intersection(eps.index):
+        a, b = ni.loc[k], eps.loc[k]
+        a = a.iloc[0] if isinstance(a, pd.DataFrame) else a
+        b = b.iloc[0] if isinstance(b, pd.DataFrame) else b
+        if not a.current_in_older or not b.current_in_older:
+            continue
+        ra, rb = a.prev_in_newer / a.current_in_older, b.prev_in_newer / b.current_in_older
+        if abs(ra - rb) <= tol * abs(ra) + 0.05:
+            out.add((k[1], "net_income"))
+    return out
+
+
 def field_status(df: pd.DataFrame, p: pd.DataFrame, restated_pct: float = 5.0) -> pd.DataFrame:
     """حالة الرقم الحالي لكل تقرير وحقل، من أزواج المقارنة التي يظهر فيها كرقم حالي (التقرير الأقدم).
 
@@ -92,6 +116,7 @@ def field_status(df: pd.DataFrame, p: pd.DataFrame, restated_pct: float = 5.0) -
     by_old = {(r.older_file, r.field): r for r in p.itertuples()
               if r.status == "match"}  # تطابق واحد يكفي للتأكيد
     diffs = p[p.status == "differ"].groupby(["older_file", "field"]).diff_pct.apply(lambda s: s.abs().min())
+    restated = _restated_by_eps(p)
     for r in df.itertuples():
         for field in IS_FIELDS + BS_FIELDS:
             if pd.isna(getattr(r, field)):
@@ -99,7 +124,8 @@ def field_status(df: pd.DataFrame, p: pd.DataFrame, restated_pct: float = 5.0) -
             elif (r.file, field) in by_old:
                 status = "confirmed"
             elif (r.file, field) in diffs.index:
-                status = "restated" if diffs[(r.file, field)] <= restated_pct else "suspect"
+                small = diffs[(r.file, field)] <= restated_pct
+                status = "restated" if small or (r.file, field) in restated else "suspect"
             else:
                 status = "unchecked"
             rows.append({"ticker": r.ticker, "file": r.file, "fiscal_year": r.fiscal_year,
