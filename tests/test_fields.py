@@ -247,3 +247,17 @@ def test_insurance_net_income_skips_investment_lines_and_joins_split_label():
             Row(1, "AND INCOME TAX", [371350.0, 239116.0])]
     total, *_ = pick_net_income(rows)
     assert total.values[0] == 371350.0
+
+
+def test_eps_prefers_attributable_over_operating_or_continuing():
+    from bayan.extract.fields import Row, pick_eps
+    rows = [Row(1, "Basic and diluted earnings per share (SR)", [None], "Basic and diluted earnings per share (SR)"),
+            Row(1, "From operating profit", [1.97, 3.76], "From operating profit 1.97 3.76"),
+            Row(1, "From profit attributable to equity holders of parent", [1.00, 2.03],
+                "From profit attributable to equity holders of parent 1.00 2.03")]
+    assert pick_eps(rows).values[0] == 1.00
+    rows = [Row(1, "Earnings per share from continuing operations", [6.91], "Earnings per share from continuing operations 6.91"),
+            Row(1, "Earnings per share from discontinued operation", [0.60], "Earnings per share from discontinued operation 0.60"),
+            Row(1, "Earnings per share attributable to shareholders of the Parent", [7.37],
+                "Earnings per share attributable to shareholders of the Parent 7.37")]
+    assert pick_eps(rows).values[0] == 7.37

@@ -507,15 +507,20 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
 
 
 def pick_eps(rows: list[Row]) -> Row | None:
+    """ربحية السهم. إن تعددت (من الربح التشغيلي، من العمليات المستمرة، العائدة لمساهمي الأم) نفضّل الأخيرة."""
+    side = re.compile(r"operating profit|from operating|continuing|discontinu|comprehensive")
+    cands: list[Row] = []
     for k, r in enumerate(rows):
         lab = _norm(r.text)
         if re.search(r"(earnings|loss|profit|income)\)? per share|per share", lab) and "weighted" not in lab:
             for c in rows[k:k + 6]:
                 v = c.values[0]
                 if v is not None and abs(v) < 1000:
-                    return c
-            # الرقم في عمود ضيق لا يكفي لاستنتاج العمود: نأخذ أول رقم صغير بعد رقم الإيضاح
-    return None
+                    cands.append(c)
+                    if not side.search(_norm(c.text)):
+                        break
+    main = [c for c in cands if not side.search(_norm(c.text))]
+    return (main or cands or [None])[0]
 
 
 def _small_numbers_fallback(rows: list[Row]) -> float | None:
