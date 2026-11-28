@@ -67,20 +67,49 @@ class Word:
     y: float
 
 
+_COMMON = {"total", "the", "of", "and", "for", "profit", "income", "assets", "equity", "period", "year",
+           "liabilities", "net", "loss", "cost", "sales", "revenue", "expenses", "share", "notes"}
+
+
+def _english(texts) -> int:
+    return sum(str(t).lower().strip(".,:()") in _COMMON for t in texts)
+
+
+def _garbled(texts) -> bool:
+    """صفحة فيها كلمات كثيرة لكن شبه بلا كلمات إنجليزية شائعة: الأرجح أنها مدوّرة."""
+    return len(texts) > 80 and _english(texts) < 5
+
+
+def _tess(img) -> pd.DataFrame:
+    df = pytesseract.image_to_data(img, lang="eng", config="--psm 6", output_type=pytesseract.Output.DATAFRAME)
+    df = df[df.conf.astype(float) >= 0].copy()
+    df["text"] = df["text"].astype(str)
+    df["page_w"] = img.width
+    return df
+
+
 def _ocr_words(doc, i: int, cache_key: str | None) -> tuple[list[Word], float]:
     f = CACHE / f"{cache_key}_p{i + 1}.tsv" if cache_key else None
+    df = None
     if f and f.exists():
         df = pd.read_csv(f, sep="\t", quoting=3, keep_default_na=False, dtype={"text": str})
-    else:
+        if _garbled(df.text) and not f.with_suffix(".rot").exists():
+            df = None          # قراءة قديمة لصفحة مدوّرة: نعيدها
+    if df is None:
         pix = doc[i].get_pixmap(dpi=300)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
-        df = pytesseract.image_to_data(img, lang="eng", config="--psm 6", output_type=pytesseract.Output.DATAFRAME)
-        df = df[df.conf.astype(float) >= 0].copy()
-        df["text"] = df["text"].astype(str)
-        df["page_w"] = img.width
+        df = _tess(img)
+        if _garbled(df.text):
+            # صفحة مطبوعة بالعرض (ساكو، أسترا): نجرّب التدوير ونأخذ القراءة الأوضح
+            for angle in (90, 270):
+                alt = _tess(img.rotate(angle, expand=True))
+                if _english(alt.text) > _english(df.text):
+                    df = alt
         if f:
             CACHE.mkdir(parents=True, exist_ok=True)
             df.to_csv(f, sep="\t", index=False, quoting=3)
+            if _garbled(df.text):
+                f.with_suffix(".rot").touch()   # جرّبنا التدوير ولم ينفع: لا نكرر
     width = float(df["page_w"].iloc[0]) if len(df) else 1.0
     words = [Word(r.text, r.left, r.left + r.width, r.top + r.height / 2)
              for r in df.itertuples() if str(r.text).strip()]
@@ -276,10 +305,10 @@ def _join_offset_lines(rows: list[Row], ys: list[float], width: float) -> list[R
 
 # OCR قد يلصق الكلمات («PROFIT ORLOSS») أو يخطئ حرفًا («PROFT»)
 _BS = re.compile(r"statement ?of ?financial ?position|balance ?sheet", re.I)
-_IS = re.compile(r"statement ?of ?(prof\w* ?or ?loss|income|operations)|income ?statement", re.I)
+_IS = re.compile(r"statement ?of ?(prof\w* ?(or|and) ?loss|income|operations)|income ?statement", re.I)
 # بعض الشركات تدمج الدخل والدخل الشامل في قائمة واحدة بعنوان «الدخل الشامل» (الدريس).
 # نقبلها احتياطًا فقط إن لم نجد قائمة دخل مستقلة، لأن غيرها يضع الدخل الشامل بعد قائمة الدخل.
-_CI = re.compile(r"statement ?of ?(profit ?or ?loss ?and ?other ?)?comprehensive ?income", re.I)
+_CI = re.compile(r"statement ?of ?(profit ?(or|and) ?loss ?and ?other\W*)?comp\w*hensive ?income", re.I)
 _STOP = re.compile(r"statement of cash flows?|statement of changes in (shareholders'? )?equity", re.I)
 
 
