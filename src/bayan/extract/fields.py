@@ -225,7 +225,51 @@ def build_rows(words: list[Word], width: float, page_no: int, split: bool = True
                 label_parts.append(w.text)
         label = " ".join(label_parts)
         rows.append(Row(page_no, label, vals, " ".join(w.text for w in line)))
-    return rows
+    return _join_wrapped_labels(_join_offset_lines(rows, [sum(w.y for w in l) / len(l) for l in lines], width))
+
+
+def _join_wrapped_labels(rows: list[Row]) -> list[Row]:
+    """تسمية طويلة تنكسر على سطرين والأرقام على الثاني (بوبا):
+    «Net income attributed to the shareholders» ثم «after zakat and income tax 306,779».
+    السطر الثاني يبدأ بحرف صغير، فهو تكملة لا بند جديد."""
+    out: list[Row] = []
+    for r in rows:
+        prev = out[-1] if out else None
+        if (prev is not None and all(v is None for v in prev.values) and prev.label
+                and any(v is not None for v in r.values) and re.match(r"[a-z]", r.label)):
+            out[-1] = Row(r.page, f"{prev.label} {r.label}", r.values, f"{prev.text} {r.text}")
+        else:
+            out.append(r)
+    return out
+
+
+def _join_offset_lines(rows: list[Row], ys: list[float], width: float) -> list[Row]:
+    """طبقة نص بعض الملفات تضع الأرقام أعلى من تسميتها ببضع نقاط (جبل عمر)، فتنفصل في سطرين:
+    سطر أرقام بلا تسمية، ثم تسمية بلا أرقام. ندمجهما إن تقاربا أكثر من تباعد الأسطر العادي."""
+    gap = 0.015 * width
+    def bare(r):  # أرقام بلا تسمية لاتينية (رقم الإيضاح أو حروف عربية لا تُعد تسمية)
+        return any(v is not None for v in r.values) and not re.search(r"[A-Za-z]{3}", r.label)
+    def label_only(r):
+        return all(v is None for v in r.values) and re.search(r"[A-Za-z]{3}", r.label)
+    out, used = [], set()
+    for k, r in enumerate(rows):
+        if k in used:
+            continue
+        if bare(r):
+            near = [j for j in (k - 1, k + 1) if 0 <= j < len(rows) and j not in used
+                    and label_only(rows[j]) and abs(ys[j] - ys[k]) <= gap]
+            if near:
+                j = min(near, key=lambda j: abs(ys[j] - ys[k]))
+                lab = rows[j]
+                merged = Row(r.page, lab.label, r.values, f"{lab.text} {r.text}")
+                if j == k - 1 and out and out[-1] is lab:
+                    out[-1] = merged
+                else:
+                    out.append(merged)
+                used.add(j)
+                continue
+        out.append(r)
+    return out
 
 
 # ---- القوائم ----
@@ -309,8 +353,14 @@ _VOCAB = ("profit", "income", "loss", "period", "year", "quarter", "attributable
           "comprehensive", "operating", "minority", "other", "company", "operations", "statement")
 
 
+# أخطاء OCR تكررت ولا يلتقطها التشابه (قصيرة جدًا): «Totd» في المواساة
+_OCR_FIX = {"totd": "total", "tota": "total", "totat": "total"}
+
+
 @lru_cache(maxsize=4096)
 def _fix_word(w: str) -> str:
+    if w in _OCR_FIX:
+        return _OCR_FIX[w]
     if len(w) < 4 or w in _VOCAB:
         return w
     m = difflib.get_close_matches(w, _VOCAB, n=1, cutoff=0.8)
@@ -353,13 +403,19 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
     """
     totals = _all(rows, r"^(net )?[a-z() /]*?(profit|income|loss)[a-z() /]*?"
                         r"(for the (period|year|quarter)|after (zakat|tax|income tax))",
-                  exclude=r"before|comprehensive|per share|attributable|other|operations of|continued operations")
+                  exclude=r"before|comprehensive|per share|attributable|other|operations of|continued operations"
+                          r"|gross|operating profit|discontinued")
+    # «من العمليات المستمرة» جزء من الربح إن وُجدت عمليات متوقفة: الإجمالي يُقدَّم عليه (أنابيب الصلب)
+    totals.sort(key=lambda r: "continuing" in _norm(r.label))
     if not totals:
         totals = _all(rows, r"^net (income|profit|\(loss\)|loss)",
                       exclude=r"before|comprehensive|per share|financing|investment|other|attributable|fee|special")
     if not totals:  # «Period profit» / «Profit of the period» (أسمنت الجنوب)
         totals = _all(rows, r"^(net )?((period|year|quarter)('?s)? (net )?(profit|income|loss)|(profit|income|loss) of the (period|year))",
                       exclude=r"before|comprehensive|per share|attributable|other")
+    if not totals:  # التأمين: الربح النهائي هو «العائد للمساهمين بعد الزكاة» (بوبا، تكافل الراجحي)
+        totals = _all(rows, r"^(net )?(income|profit|loss)[a-z() /]*attributable to the shareholders[a-z() /]*after (zakat|tax)",
+                      exclude=r"comprehensive|per share|before zakat and")
     total = totals[0] if totals else None
     owners = nci = None
     start = None
@@ -459,9 +515,10 @@ def _fields(pages: list[Page]) -> dict:
     st = statement_rows(pages)
     bs, is_ = st["bs"], st["is"]
     ta = _first(bs, r"^total assets$|^total assets ")
-    te = _first(bs, r"^total (shareholders' |shareholders |stockholders' )?equity$|^total equity "
-                    r"|^net (shareholders' |shareholders )?equity$",
-                exclude=r"liabilit")
+    te_pat = (r"^total (shareholders' |shareholders |stockholders' )?equity( |$)"
+              r"|^net (shareholders' |shareholders )?equity$")
+    # إجمالي حقوق الملكية يشمل الأقلية: نفضّله على «العائد لمساهمي البنك»، ونعود إليه إن لم يوجد غيره
+    te = _first(bs, te_pat, exclude=r"liabilit|attributable|before") or _first(bs, te_pat, exclude=r"liabilit")
     tl = _first(bs, r"^total liabilities$|^total liabilities ", exclude=r"equity")
     tlc = _first(bs, r"^total current liabilities")
     tlnc = _first(bs, r"^total non ?current liabilities")

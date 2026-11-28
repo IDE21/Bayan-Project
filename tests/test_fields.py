@@ -109,3 +109,61 @@ def test_comprehensive_income_used_only_without_income_statement():
     pl = Page(4, "ocr", "CONDENSED INTERIM STATEMENT OF PROFIT OR LOSS", [_r("Profit for the period", 7)])
     assert [r.values[0] for r in statement_rows([ci])["is"]] == [10]
     assert [r.values[0] for r in statement_rows([pl, ci])["is"]] == [7]
+
+
+def test_numbers_above_label_are_joined():
+    from bayan.extract.fields import _join_offset_lines
+
+    rows = [Row(1, "", [26907856, 26512471], "26,907,856 26,512,471"), Row(1, "Total assets", [None, None]),
+            Row(1, "Equity", [None, None])]
+    out = _join_offset_lines(rows, [425.0, 433.2, 456.0], 595)
+    assert [(r.label, r.values[0]) for r in out] == [("Total assets", 26907856), ("Equity", None)]
+    # أسطر متباعدة تباعدًا عاديًا لا تُدمج
+    assert len(_join_offset_lines(rows, [400.0, 423.0, 446.0], 595)) == 3
+
+
+def test_norm_fixes_short_ocr_errors():
+    assert _norm("Totd assets") == "total assets"
+
+
+def test_total_equity_prefers_total_over_attributable():
+    from bayan.extract.fields import _fields
+
+    bs = [_r("Total assets", 212628093), _r("Total liabilities", 180270436),
+          _r("Total equity attributable to equity holders of the Bank", 32334364), _r("Total equity", 32357657)]
+    page = Page(5, "text", "STATEMENT OF FINANCIAL POSITION", bs)
+    assert _fields([page])["total_equity"] == 32357657
+
+
+def test_total_equity_skips_subtotal_before_instrument():
+    from bayan.extract.fields import _fields
+
+    bs = [_r("Total assets", 479481536), _r("Total equity before Mudaraba Instrument (1)", 89130161),
+          _r("Total equity (1+2)", 257050724), _r("Total liabilities", 222430812)]
+    assert _fields([Page(5, "text", "STATEMENT OF FINANCIAL POSITION", bs)])["total_equity"] == 257050724
+
+
+def test_wrapped_label_joined_with_its_numbers():
+    from bayan.extract.fields import _join_wrapped_labels
+
+    rows = [Row(1, "Net income attributed to the shareholders", [None, None]),
+            Row(1, "after zakat and income tax", [306779, 286253]), Row(1, "Earnings per share", [1.2, 1.1])]
+    out = _join_wrapped_labels(rows)
+    assert out[0].label == "Net income attributed to the shareholders after zakat and income tax"
+    assert out[0].values[0] == 306779 and len(out) == 2
+    total, _, _, _ = pick_net_income(out)
+    assert total.values[0] == 306779
+
+
+def test_total_profit_preferred_over_continuing_operations():
+    rows = [_r("Profit / (loss) for the period from continuing operations", 12431247),
+            _r("Loss from discontinued operations", -687247), _r("Total profit / (loss) for the period", 11744000)]
+    total, _, _, _ = pick_net_income(rows)
+    assert total.values[0] == 11744000
+
+
+def test_net_income_skips_operating_and_gross_profit():
+    rows = [_r("Gross profit for the period", 150426294), _r("Operating profit for the period", 5861238),
+            _r("Profit for the period from discontinued operations", 273425), _r("Profit for the period", 5502274)]
+    total, _, _, _ = pick_net_income(rows)
+    assert total.values[0] == 5502274
