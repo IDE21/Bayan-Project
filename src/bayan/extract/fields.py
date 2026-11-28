@@ -304,7 +304,8 @@ def _join_offset_lines(rows: list[Row], ys: list[float], width: float) -> list[R
 # ---- القوائم ----
 
 # OCR قد يلصق الكلمات («PROFIT ORLOSS») أو يخطئ حرفًا («PROFT»)
-_BS = re.compile(r"statement ?of ?financial ?position|balance ?sheet", re.I)
+# العنوان قد ينقسم على سطرين مع ضجيج OCR بينهما: «STATEMENT OF : a\nFINANCIAL POSITION» (الاستثمار)
+_BS = re.compile(r"statement ?of\W{0,4}(\w\W{1,3})?financial ?position|balance ?sheet", re.I)
 _IS = re.compile(r"statement ?of ?(prof\w* ?(or|and) ?loss|income|operations)|income ?statement", re.I)
 # بعض الشركات تدمج الدخل والدخل الشامل في قائمة واحدة بعنوان «الدخل الشامل» (الدريس).
 # نقبلها احتياطًا فقط إن لم نجد قائمة دخل مستقلة، لأن غيرها يضع الدخل الشامل بعد قائمة الدخل.
@@ -541,6 +542,7 @@ def extract(path: Path, cache_key: str | None = None) -> dict:
                 out.update({k: trial[k] for k in keys})
                 out["engine"] = "easyocr" if any(mask) else out["engine"]
                 break
+    out["balance_fixed"] = ",".join(reconcile_balance(out))
     out["checks"] = checks(out)
     return out
 
@@ -581,6 +583,50 @@ def _fields(pages: list[Page]) -> dict:
         out[f"{k}_prev"] = _prev(r)
     out["checks"] = checks(out)
     return out
+
+
+def _ocr_near(a: float | None, b: float | None) -> bool:
+    """هل يمكن أن يكون a قراءة OCR خاطئة لـ b؟ خانة أو خانتان مختلفتان، أو خانة ناقصة أو زائدة."""
+    if a is None or b is None or a == 0 or b == 0 or (a > 0) != (b > 0):
+        return False
+    x, y = str(int(round(abs(a)))), str(int(round(abs(b))))
+    if len(x) == len(y):
+        return sum(c != d for c, d in zip(x, y)) <= 2
+    if abs(len(x) - len(y)) == 1:
+        short, long_ = sorted((x, y), key=len)
+        return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+    return False
+
+
+def reconcile_balance(out: dict) -> list[str]:
+    """الميزانية فيها تكرار: الأصول = إجمالي المطلوبات وحقوق الملكية = المطلوبات + حقوق الملكية.
+
+    إذا اتفقت قراءتان مستقلتان وخالفتهما الثالثة بفرق يشبه خطأ OCR (خانة مقروءة خطأ أو ناقصة)،
+    نصحح الثالثة. لا نصحح إذا كان الفرق لا يشبه خطأ قراءة. يرجع أسماء الحقول المصححة.
+    """
+    ta, te, tl, tle = (out.get(k) for k in ("total_assets", "total_equity", "total_liabilities",
+                                           "total_liabilities_equity"))
+    cl, ncl = out.get("current_liabilities"), out.get("noncurrent_liabilities")
+    if tl is None and cl is not None and ncl is not None:
+        tl = cl + ncl
+    fixed = []
+    s = tl + te if tl is not None and te is not None else None
+    if tle is not None and s is not None and _close(tle, s) and ta is not None and not _close(ta, tle) \
+            and _ocr_near(ta, tle):
+        out["total_assets"] = tle
+        fixed.append("total_assets")
+    elif ta is not None and s is not None and _close(ta, s) and tle is not None and not _close(ta, tle) \
+            and _ocr_near(tle, ta):
+        out["total_liabilities_equity"] = ta
+        fixed.append("total_liabilities_equity")
+    elif ta is not None and tle is not None and _close(ta, tle) and s is not None and not _close(ta, s):
+        if _ocr_near(te, ta - tl):
+            out["total_equity"] = ta - tl
+            fixed.append("total_equity")
+        elif out.get("total_liabilities") is not None and _ocr_near(out["total_liabilities"], ta - te):
+            out["total_liabilities"] = ta - te
+            fixed.append("total_liabilities")
+    return fixed
 
 
 def _prev(r: Row | None) -> float | None:

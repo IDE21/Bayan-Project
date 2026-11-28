@@ -177,3 +177,33 @@ def test_insurance_net_profit_without_after_zakat():
     total, owners, nci, _ = pick_net_income(rows)
     assert total.values[0] == 103050.0
     assert owners is None or owners.values[0] != 116783.0
+
+
+def test_ocr_near():
+    from bayan.extract.fields import _ocr_near
+    assert _ocr_near(1080606000, 108060600000) is False   # خانتان ناقصتان: لا
+    assert _ocr_near(108060600, 1080606000)               # خانة ناقصة
+    assert _ocr_near(4835834, 4885834)                    # خانة مقروءة خطأ
+    assert not _ocr_near(4835834, 3251058)                # رقم مختلف تمامًا
+    assert not _ocr_near(-5, 5)
+
+
+def test_reconcile_fixes_only_ocr_like_errors():
+    from bayan.extract.fields import reconcile_balance
+    x = {"total_assets": 829853, "total_equity": 527225, "total_liabilities": 302628,
+         "total_liabilities_equity": 829853.0 * 10 + 3}
+    assert reconcile_balance(dict(x)) == ["total_liabilities_equity"]  # خانة زائدة في الإجمالي
+    y = {"total_assets": 82985, "total_equity": 527225, "total_liabilities": 302628,
+         "total_liabilities_equity": 829853}
+    assert reconcile_balance(y) == ["total_assets"] and y["total_assets"] == 829853
+    z = {"total_assets": 829853, "total_equity": 567225, "total_liabilities": 302628,
+         "total_liabilities_equity": 829853}
+    assert reconcile_balance(z) == ["total_equity"] and z["total_equity"] == 527225
+    w = {"total_assets": 829853, "total_equity": 100000, "total_liabilities": 302628,
+         "total_liabilities_equity": 829853}
+    assert reconcile_balance(w) == []                      # الفرق لا يشبه خطأ قراءة
+
+
+def test_bs_title_split_over_lines():
+    from bayan.extract.fields import _BS
+    assert _BS.search("INTERIM CONDENSED CONSOLIDATED STATEMENT OF : a\nFINANCIAL POSITION")
