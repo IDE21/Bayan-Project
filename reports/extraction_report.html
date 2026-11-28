@@ -61,6 +61,9 @@ td.n{font-variant-numeric:tabular-nums}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
 ul,ol{padding-inline-start:22px} li{margin:4px 0}
 .note{font-size:.88rem;color:var(--muted)}
+.en{margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 20px 12px;font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;text-align:left}
+.en h2{margin-top:16px;border-top:0;padding-top:0;font-size:1.3rem}
+.en ul{padding-inline-start:20px}
 .mock::before{content:"أرقام توضيحية";display:block;direction:rtl;font-family:var(--body);font-size:.72rem;color:var(--muted);margin-bottom:4px}
 .unknown{margin-top:8px;font-size:.95rem}
 </style>
@@ -79,6 +82,19 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 </div>
 
 <div class="verdict"><strong>الخلاصة:</strong> الاستخراج يصل إلى 86% على الشركات التي أصلحنا عليها، لكنه ينزل إلى نحو 74% على شركات جديدة. لم نبلغ معيار 85% في القياس النزيه، فلا نوسّع للسوق كامل بعد. الإصلاحات القادمة يجب أن تستهدف أنماطًا عامة، لا شركات بعينها.<p class="unknown"><strong>هل الأرقام الناجحة صحيحة؟</strong> راجعنا يدويًا 20 تقريرًا ناجحًا مختارة عشوائيًا من الشركات غير المرئية: 19 منها صحيحة بالكامل (95%، وفترة الثقة 95% من 76% إلى 99%). والخطأ الوحيد كشف نمطًا متكررًا في قوائم التأمين أصلحناه.</p></div>
+
+<section class="en" dir="ltr" lang="en">
+<h2>Summary in English</h2>
+<p><strong>Bayan</strong> forecasts whether Saudi listed companies' net income will rise next quarter. The model needs figures from hundreds of financial reports, most of them scanned PDFs, so this report asks: how many reports can the pipeline read on its own, correctly?</p>
+<ul>
+<li><strong>Scale:</strong> 1,475 English financial reports from 78 companies in 13 sectors, read with no manual input (text layer or OCR, then accounting checks).</li>
+<li><strong>Pre-registered bar:</strong> extract the whole market only if 85% of reports pass automatically. The bar was set before seeing any results.</li>
+<li><strong>Honest result:</strong> 86% on the 40 companies we tuned on, but <strong>74.3% on 18 companies the code had never seen</strong>. The bar is not met, so we do not scale up yet.</li>
+<li><strong>Accuracy of passes:</strong> a random manual audit of 20 passing reports found 19 fully correct (95%; 95% CI 76% to 99%). The single error exposed a systematic insurance bug (pre-zakat profit read as net profit) affecting 82 reports, now fixed with a test.</li>
+<li><strong>Model:</strong> XGBoost AUC 0.74 vs. 0.69 for the best naive baseline, but the 95% CI of the gain (−0.01 to +0.11) includes zero. Not yet proven, and more clean data is the most direct way to tighten it.</li>
+</ul>
+<p class="note">Data requested from Saudi Exchange (Tadawul) and used with its approval for non-commercial purposes. Only aggregate rates and counts are shown.</p>
+</section>
 
 <h2>لماذا هذا مهم</h2>
 <p>بيان يتنبأ باتجاه أرباح الشركات السعودية في الربع القادم. النموذج يحتاج أرقامًا من مئات التقارير المالية، وأغلبها ملفات PDF ممسوحة ضوئيًا. إدخالها يدويًا غير ممكن على مستوى السوق كله، فالسؤال: كم تقريرًا يستطيع البرنامج قراءته وحده بدقة؟</p>
