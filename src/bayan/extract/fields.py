@@ -771,7 +771,7 @@ def main() -> None:
         return
     # «pilot»: الدفعة التجريبية (40 شركة). «holdout» و«holdout2»: شركات لم تُستخدم في أي إصلاح، للقياس النزيه.
     # وسيط ثانٍ اختياري (v2...) لإعادة التشغيل في ملف منفصل بعد إصلاح
-    if sys.argv[1:2] in (["pilot"], ["holdout"], ["holdout2"], ["holdout3"]):
+    if sys.argv[1:2] in (["pilot"], ["holdout"], ["holdout2"], ["holdout3"], ["holdout4"]):
         from bayan.ingest.tadawul import TADAWUL_RAW, load_filings
 
         name = sys.argv[1]
