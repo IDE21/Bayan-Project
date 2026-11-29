@@ -120,8 +120,8 @@ def bootstrap_auc_diff(pred: pd.DataFrame, a: str, b: str, n: int = 2000) -> dic
             "ci95": [round(lo, 3), round(hi, 3)]}
 
 
-def run(strict: bool = True) -> dict:
-    panel = pd.read_parquet(PROCESSED / "panel.parquet")
+def run(strict: bool = True, panel_name: str = "panel") -> dict:
+    panel = pd.read_parquet(PROCESSED / f"{panel_name}.parquet")
     feat = build_features(panel, strict=strict)
     dev, val_qs = split(feat)
     cols = feature_columns(feat)
@@ -149,17 +149,22 @@ def _log_mlflow(res: dict) -> None:
 
 
 def main() -> None:
+    import sys
+
+    market = sys.argv[1:] == ["market"]
+    name, sfx = ("panel_market", "_market") if market else ("panel", "")
     results = {}
     for strict in (True, False):
-        res = run(strict)
-        _log_mlflow(res)
+        res = run(strict, name)
+        if not market:
+            _log_mlflow(res)
         key = "strict" if strict else "lenient"
-        res.pop("_pred").to_csv(PROCESSED / f"val_predictions_{key}.csv", index=False)
+        res.pop("_pred").to_csv(PROCESSED / f"val_predictions{sfx}_{key}.csv", index=False)
         results[key] = res
         print(key, "| n =", res["n_val"], "| best baseline:", res["best_baseline"])
         print(pd.DataFrame(res["metrics"]).T.to_string())
         print("xgboost - best:", res["xgboost_vs_best"], "| logistic - best:", res["logistic_vs_best"])
-    (ROOT / "reports" / "baselines.json").write_text(json.dumps(results, ensure_ascii=False, indent=1))
+    (ROOT / "reports" / f"baselines{sfx}.json").write_text(json.dumps(results, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

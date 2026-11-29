@@ -96,14 +96,20 @@ def build_features(panel: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
     f["leverage"] = _ratio(liab, assets)
     f["assets_yoy"] = growth(assets, v("total_assets", 4))
     f["loss"] = (ni[0] < 0).astype(float)
-    sector = panel.ticker.map(pd.read_csv(COMPANIES_CSV, dtype={"ticker": str})
-                              .set_index("ticker").sector)
+    sector = panel.ticker.map(sector_map())
     for s in sorted(sector.dropna().unique()):
         f[f"sector_{s}"] = (sector == s).astype(float)
 
     out = pd.concat([panel[KEY + ["published_at", "label_known_at", "target", "next_growth"]], f], axis=1)
     out["label_available_at"] = _label_available(panel, h)
     return out
+
+
+def sector_map() -> pd.Series:
+    """قطاع كل شركة من كل قوائم الشركات (الأصلية والعينات). أول ظهور هو المعتمد."""
+    files = [COMPANIES_CSV, *sorted(COMPANIES_CSV.parent.glob("companies_*.csv"))]
+    all_ = pd.concat([pd.read_csv(f, dtype={"ticker": str})[["ticker", "sector"]] for f in files])
+    return all_.drop_duplicates("ticker").set_index("ticker").sector
 
 
 def _label_available(panel: pd.DataFrame, h: _History) -> pd.Series:

@@ -127,6 +127,10 @@ def fill_from_comparative(df: pd.DataFrame) -> pd.DataFrame:
                 continue
             df.loc[i, f] = prev * n.unit_scale * n.unit_fixed
             df.loc[i, "filled"] = (df.loc[i, "filled"] + f" {f}").strip()
+    # الأرقام المكمّلة قد تكون معاد إصدارها (التأمين 2022 بعد IFRS 17)، فالمطلوبات المقروءة
+    # من القائمة الأصلية لا تطابقها: نشتقها من الموجودات وحقوق الملكية، أو نتركها فارغة
+    stock = df.filled.str.contains("total_assets|total_equity")
+    df.loc[stock, "total_liabilities"] = df.total_assets - df.total_equity
     return df
 
 
@@ -183,14 +187,40 @@ def apply_overrides(df: pd.DataFrame, overrides: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def build() -> pd.DataFrame:
-    fields = pd.read_csv(INTERIM / "fields_all.csv", dtype={"ticker": str})
-    status = pd.read_csv(INTERIM / "field_status.csv", dtype={"ticker": str})
+SAMPLES = ("pilot", "holdout", "holdout2", "holdout3")
+SAMPLE_TAG = "r9"  # آخر جولة استخراج للعينات
+
+
+def market_fields() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """الشركات العشرون الأولى مع شركات العينات الأربع، وحالة كل رقم من فحص المقارنة عليها مجتمعة."""
+    from bayan.extract.consistency import field_status, pairs
+
+    parts = [pd.read_csv(INTERIM / "fields_all.csv", dtype={"ticker": str})]
+    parts += [pd.read_csv(INTERIM / f"fields_{s}_{SAMPLE_TAG}.csv", dtype={"ticker": str}) for s in SAMPLES]
+    fields = pd.concat(parts, ignore_index=True).drop_duplicates("file", keep="last")
+    fields = fields[fields["error"].isna() | (fields["error"].astype(str) == "")]
+    skip = {"ticker", "kind", "file", "published_at", "unit", "engine", "error", "balance", "ni_check", "eps_check"}
+    for c in fields.columns.difference(list(skip)):
+        fields[c] = pd.to_numeric(fields[c], errors="coerce")
+    fields = fields.dropna(subset=["fiscal_year"]).reset_index(drop=True)
+    return fields, field_status(fields, pairs(fields))
+
+
+def build(market: bool = False) -> pd.DataFrame:
+    if market:
+        fields, status = market_fields()
+    else:
+        fields = pd.read_csv(INTERIM / "fields_all.csv", dtype={"ticker": str})
+        status = pd.read_csv(INTERIM / "field_status.csv", dtype={"ticker": str})
     repairs = pd.read_csv(REPAIRS) if REPAIRS.exists() else None
     reports = fill_from_comparative(clean_reports(fields, status, repairs))
     if OVERRIDES.exists():
         reports = apply_overrides(reports, pd.read_csv(OVERRIDES, dtype={"ticker": str}))
-    return add_target(to_quarters(reports))
+    panel = add_target(to_quarters(reports))
+    # تقرير نُشر بعد تقرير الربع التالي (سنوي متأخر، أو فترة مكتوبة خطأ): إجابته عُرفت قبله، فلا تنبؤ
+    late = panel.target.notna() & (panel.label_known_at <= panel.published_at)
+    panel.loc[late, ["target", "next_growth"]] = None
+    return panel
 
 
 def validate(panel: pd.DataFrame) -> None:
@@ -219,10 +249,13 @@ def stats(panel: pd.DataFrame) -> dict:
 
 
 def main() -> None:
-    panel = build()
+    import sys
+
+    market = sys.argv[1:] == ["market"]
+    panel = build(market)
     validate(panel)
     PROCESSED.mkdir(parents=True, exist_ok=True)
-    panel.to_parquet(PROCESSED / "panel.parquet", index=False)
+    panel.to_parquet(PROCESSED / ("panel_market.parquet" if market else "panel.parquet"), index=False)
     print(stats(panel))
     g = panel.groupby("ticker").agg(quarters=("fiscal_quarter", "size"),
                                     net_income=("net_income", "count"), labelled=("target", "count"))

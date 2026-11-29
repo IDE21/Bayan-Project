@@ -1,0 +1,216 @@
+{
+ "strict": {
+  "strict": true,
+  "n_val": 848,
+  "positive_rate": 0.54,
+  "val_quarters": [
+   "2023Q3",
+   "2023Q4",
+   "2024Q1",
+   "2024Q2",
+   "2024Q3",
+   "2024Q4",
+   "2025Q1",
+   "2025Q2"
+  ],
+  "train_size": [
+   157,
+   885
+  ],
+  "metrics": {
+   "base_rate": {
+    "auc": 0.496,
+    "f1": 0.701,
+    "accuracy": 0.54,
+    "brier": NaN
+   },
+   "trend_now": {
+    "auc": 0.655,
+    "f1": 0.637,
+    "accuracy": 0.633,
+    "brier": NaN
+   },
+   "trend_last_year": {
+    "auc": 0.446,
+    "f1": 0.458,
+    "accuracy": 0.479,
+    "brier": NaN
+   },
+   "persistence": {
+    "auc": 0.714,
+    "f1": 0.635,
+    "accuracy": 0.66,
+    "brier": NaN
+   },
+   "logistic": {
+    "auc": 0.663,
+    "f1": 0.665,
+    "accuracy": 0.629,
+    "brier": 0.245
+   },
+   "xgboost": {
+    "auc": 0.73,
+    "f1": 0.702,
+    "accuracy": 0.66,
+    "brier": 0.218
+   }
+  },
+  "best_baseline": "persistence",
+  "xgboost_vs_best": {
+   "diff": 0.017,
+   "ci95": [
+    -0.014,
+    0.047
+   ]
+  },
+  "logistic_vs_best": {
+   "diff": -0.05,
+   "ci95": [
+    -0.095,
+    -0.005
+   ]
+  },
+  "features": [
+   "ni_yoy",
+   "ni_qoq",
+   "persist_growth",
+   "seasonal_growth",
+   "ttm_growth",
+   "base_vs_ttm",
+   "rev_yoy",
+   "rev_qoq",
+   "margin",
+   "margin_change",
+   "roa",
+   "roe",
+   "leverage",
+   "assets_yoy",
+   "loss",
+   "sector_banks",
+   "sector_capital_goods",
+   "sector_cement",
+   "sector_consumer",
+   "sector_energy",
+   "sector_financials",
+   "sector_food",
+   "sector_healthcare",
+   "sector_insurance",
+   "sector_materials",
+   "sector_petrochemicals",
+   "sector_real_estate",
+   "sector_retail",
+   "sector_telecom",
+   "sector_transport",
+   "sector_utilities",
+   "sector_utilities_energy",
+   "fiscal_quarter"
+  ]
+ },
+ "lenient": {
+  "strict": false,
+  "n_val": 848,
+  "positive_rate": 0.54,
+  "val_quarters": [
+   "2023Q3",
+   "2023Q4",
+   "2024Q1",
+   "2024Q2",
+   "2024Q3",
+   "2024Q4",
+   "2025Q1",
+   "2025Q2"
+  ],
+  "train_size": [
+   157,
+   885
+  ],
+  "metrics": {
+   "base_rate": {
+    "auc": 0.496,
+    "f1": 0.701,
+    "accuracy": 0.54,
+    "brier": NaN
+   },
+   "trend_now": {
+    "auc": 0.652,
+    "f1": 0.666,
+    "accuracy": 0.649,
+    "brier": NaN
+   },
+   "trend_last_year": {
+    "auc": 0.433,
+    "f1": 0.477,
+    "accuracy": 0.478,
+    "brier": NaN
+   },
+   "persistence": {
+    "auc": 0.718,
+    "f1": 0.709,
+    "accuracy": 0.699,
+    "brier": NaN
+   },
+   "logistic": {
+    "auc": 0.636,
+    "f1": 0.613,
+    "accuracy": 0.6,
+    "brier": 0.27
+   },
+   "xgboost": {
+    "auc": 0.746,
+    "f1": 0.733,
+    "accuracy": 0.7,
+    "brier": 0.212
+   }
+  },
+  "best_baseline": "persistence",
+  "xgboost_vs_best": {
+   "diff": 0.028,
+   "ci95": [
+    -0.003,
+    0.059
+   ]
+  },
+  "logistic_vs_best": {
+   "diff": -0.082,
+   "ci95": [
+    -0.129,
+    -0.036
+   ]
+  },
+  "features": [
+   "ni_yoy",
+   "ni_qoq",
+   "persist_growth",
+   "seasonal_growth",
+   "ttm_growth",
+   "base_vs_ttm",
+   "rev_yoy",
+   "rev_qoq",
+   "margin",
+   "margin_change",
+   "roa",
+   "roe",
+   "leverage",
+   "assets_yoy",
+   "loss",
+   "sector_banks",
+   "sector_capital_goods",
+   "sector_cement",
+   "sector_consumer",
+   "sector_energy",
+   "sector_financials",
+   "sector_food",
+   "sector_healthcare",
+   "sector_insurance",
+   "sector_materials",
+   "sector_petrochemicals",
+   "sector_real_estate",
+   "sector_retail",
+   "sector_telecom",
+   "sector_transport",
+   "sector_utilities",
+   "sector_utilities_energy",
+   "fiscal_quarter"
+  ]
+ }
+}
