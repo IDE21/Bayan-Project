@@ -31,7 +31,7 @@ Extraction is measured on companies the code never saw while being fixed. The la
 | "Clean" reports that also pass the comparative check | 66.9% |
 | Target | 85% |
 
-An early model on 20 companies reached an AUC of 0.74 against 0.69 for the baseline, and the confidence interval of the difference includes zero. Scaling to about 200 companies will settle whether the gain is real.
+The model on 116 companies reached an AUC of 0.730 against 0.714 for persistence, and the confidence interval of the difference (−0.014 to +0.047) includes zero. It wins in cyclical sectors and trails in stable ones. Details in the [model test](reports/market_model.md) (Arabic).
 
 Details in the [extraction report](reports/pilot.md) (Arabic).
 
