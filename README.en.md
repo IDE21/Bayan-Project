@@ -23,12 +23,12 @@ Saudi companies publish thousands of quarterly reports as PDFs, and most of thei
 
 ## Results so far
 
-Extraction is measured on companies the code never saw while being fixed. The latest sample was drawn at random within each sector (18 companies, 343 reports):
+Extraction is measured on companies the code never saw while being fixed. The latest, the fifth sample, was drawn at random within each sector (18 companies, 341 reports):
 
 | Metric | Result |
 | --- | --- |
-| Reports passing all three checks automatically | 79.9% (95% CI: 72.5% to 87%) |
-| "Clean" reports that also pass the comparative check | 65.9% |
+| Reports passing all three checks automatically | 76.8% (95% CI: 66.5% to 85.6%); 77% to 82% across four samples |
+| "Clean" reports that also pass the comparative check | 66.9% |
 | Target | 85% |
 
 An early model on 20 companies reached an AUC of 0.74 against 0.69 for the baseline, and the confidence interval of the difference includes zero. Scaling to about 200 companies will settle whether the gain is real.
