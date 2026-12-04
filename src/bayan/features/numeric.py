@@ -9,6 +9,8 @@ strict=False يتجاهل هذه القاعدة، ويُستخدم فقط لقي
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -74,7 +76,7 @@ def build_features(panel: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
     def v(field, lag):
         return h.get(field, t, q - lag, as_of, strict)
 
-    ni = {k: v("net_income", k) for k in range(8)}
+    ni = {k: v("net_income", k) for k in range(12)}
     rev = {k: v("revenue", k) for k in (0, 1, 4)}
     assets, equity, liab = v("total_assets", 0), v("total_equity", 0), v("total_liabilities", 0)
     ttm = ni[0] + ni[1] + ni[2] + ni[3]
@@ -96,6 +98,25 @@ def build_features(panel: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
     f["leverage"] = _ratio(liab, assets)
     f["assets_yoy"] = growth(assets, v("total_assets", 4))
     f["loss"] = (ni[0] < 0).astype(float)
+    # التذبذب: هل أرباح الشركة مستقرة (الثبات يكفي) أم متقلبة؟
+    last8 = np.column_stack([ni[k] for k in range(8)])
+    with np.errstate(invalid="ignore", divide="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        enough = np.sum(~np.isnan(last8), axis=1) >= 6
+        cv = np.nanstd(last8, axis=1) / np.where(np.nanmean(np.abs(last8), axis=1) == 0, np.nan,
+                                                np.nanmean(np.abs(last8), axis=1))
+    f["ni_volatility"] = np.where(enough, np.clip(cv, 0, CLIP), np.nan)
+    # كم مرة استمر اتجاه النمو السنوي من ربع لربع في السنة الماضية (0 = يتقلب دائمًا، 1 = يستمر دائمًا)
+    dirs = [np.sign(ni[k] - ni[k + 4]) for k in range(5)]
+    same = np.column_stack([np.where(np.isnan(dirs[k]) | np.isnan(dirs[k + 1]), np.nan,
+                                     (dirs[k] == dirs[k + 1]).astype(float)) for k in range(4)])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        f["direction_persistence"] = np.where(np.sum(~np.isnan(same), axis=1) >= 3, np.nanmean(same, axis=1), np.nan)
+    # الموسمية على سنتين: الربع المماثل قبل سنتين، وهل اتفقت السنتان
+    f["seasonal_growth_2y"] = growth(ni[7], ni[11])
+    f["seasonal_agree"] = np.where(np.isnan(f.seasonal_growth) | np.isnan(f.seasonal_growth_2y), np.nan,
+                                   (np.sign(f.seasonal_growth) == np.sign(f.seasonal_growth_2y)).astype(float))
     sector = panel.ticker.map(sector_map())
     for s in sorted(sector.dropna().unique()):
         f[f"sector_{s}"] = (sector == s).astype(float)
@@ -125,7 +146,10 @@ def _label_available(panel: pd.DataFrame, h: _History) -> pd.Series:
     return a.where(panel.target.notna())
 
 
-FEATURES_EXCLUDE = set(KEY) | {"published_at", "label_known_at", "label_available_at", "target", "next_growth"}
+# جُرّبت في 4 ديسمبر 2026 ولم تحسّن النموذج (انظر reports/market_model.md)، فتُحسب ولا تُستخدم
+TRIED_NOT_USED = {"ni_volatility", "direction_persistence", "seasonal_growth_2y", "seasonal_agree"}
+FEATURES_EXCLUDE = (set(KEY) | {"published_at", "label_known_at", "label_available_at", "target", "next_growth"}
+                    | TRIED_NOT_USED)
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:
