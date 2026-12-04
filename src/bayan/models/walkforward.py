@@ -59,8 +59,12 @@ def _logit():
 MODELS = {"logistic": _logit, "xgboost": _xgb}
 
 
-def walk_forward(dev: pd.DataFrame, val_qs: list[int], cols: list[str]) -> pd.DataFrame:
-    """توقعات كل نموذج وخط أساس لصفوف التحقق، ربعًا ربعًا."""
+def walk_forward(dev: pd.DataFrame, val_qs: list[int], cols: list[str],
+                 threshold: float = TARGET_THRESHOLD, sign: int = 1) -> pd.DataFrame:
+    """توقعات كل نموذج وخط أساس لصفوف التحقق، ربعًا ربعًا.
+
+    sign=-1 لهدف التراجع: درجة خط الأساس سالب النمو، والتوقع موجب إن قل النمو عن العتبة.
+    """
     out = []
     for vq in val_qs:
         val = dev[dev._q == vq]
@@ -71,9 +75,9 @@ def walk_forward(dev: pd.DataFrame, val_qs: list[int], cols: list[str]) -> pd.Da
         rec["n_train"] = len(train)
         for name, col in BASELINES.items():
             # الدرجة هي النمو نفسه، والتوقع موجب إن تجاوز العتبة. الناقص يأخذ العتبة (لا رأي)
-            s = val[col].fillna(TARGET_THRESHOLD)
+            s = (sign * val[col]).fillna(sign * threshold)
             rec[name] = s.to_numpy()
-            rec[f"{name}_pred"] = (s > TARGET_THRESHOLD).astype(int).to_numpy()
+            rec[f"{name}_pred"] = (s > sign * threshold).astype(int).to_numpy()
         for name, make in MODELS.items():
             m = make().fit(train[cols], y)
             p = m.predict_proba(val[cols])[:, 1]
