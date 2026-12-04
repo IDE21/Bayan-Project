@@ -261,3 +261,30 @@ def test_eps_prefers_attributable_over_operating_or_continuing():
             Row(1, "Earnings per share attributable to shareholders of the Parent", [7.37],
                 "Earnings per share attributable to shareholders of the Parent 7.37")]
     assert pick_eps(rows).values[0] == 7.37
+
+
+def test_owners_row_after_split_attributable_heading():
+    # «Net loss attributable to:» مدموج مع أول صف: لا نأخذ صف الدخل الشامل الذي يليه
+    rows = [Row(1, "Net loss for the period", [-13639156.0, -9147670.0]),
+            Row(1, "Net loss attributable to:", [None, None]),
+            Row(1, "Equity holders of the parent", [-13582306.0, -9080618.0]),
+            Row(1, "Non-controlling interests", [-56850.0, -67052.0]),
+            Row(1, "Total comprehensive loss attributable to:", [None, None]),
+            Row(1, "Equity holders of the parent", [-2837403.0, -16057714.0]),
+            Row(1, "Non-controlling interests", [-56850.0, -67052.0])]
+    _, owners, nci, _ = pick_net_income(rows)
+    assert owners.values[0] == -13582306.0 and nci.values[0] == -56850.0
+
+
+def test_letter_spaced_labels_are_read_as_words():
+    assert _norm("T O T A L L I A B I L I T I E S A N D E Q U I T Y") == "total liabilities and equity"
+    assert _norm("T O T A L A S S E T S") == "total assets"
+
+
+def test_old_insurance_net_income_is_shareholders_share():
+    rows = [Row(1, "Net income / (loss) for the period", [11395.0, -15647.0]),
+            Row(1, "Surp'us attributed to insurance operations", [-952.0, None]),
+            Row(1, "Net income / (loss) attributable to shareholders before zakat", [10443.0, -15647.0]),
+            Row(1, "Net income / (loss) attributable to shareholders' operations", [8193.0, -18897.0])]
+    total, owners, nci, _ = pick_net_income(rows)
+    assert total.values[0] == 8193.0 and owners.values[0] == 8193.0 and nci is None
