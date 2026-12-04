@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Dependencies
+        run: uv sync --frozen --extra ml --extra ocr
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Synthetic sample, end to end
+        run: |
+          uv run python -m bayan.synthetic > synthetic.json
+          uv run python -c "
+          import json
+          r = json.load(open('synthetic.json'))
+          assert r['auto_pass'] == 1.0, r['auto_pass']
+          assert all(v == 1.0 for v in r['exact_match'].values()), r['exact_match']
+          print('reports:', r['reports'], 'auc:', r['auc'])
+          "

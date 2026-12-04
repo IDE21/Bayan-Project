@@ -56,7 +56,7 @@ Saudi Exchange approved the use of disclosure and financial-statement data, and 
 Requires [uv](https://docs.astral.sh/uv/) and [Tesseract](https://github.com/tesseract-ocr/tesseract):
 
 ```bash
-uv sync
+uv sync --extra ml --extra ocr
 ```
 
 ```bash

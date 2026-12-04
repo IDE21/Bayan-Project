@@ -56,7 +56,7 @@
 يحتاج [uv](https://docs.astral.sh/uv/) و[Tesseract](https://github.com/tesseract-ocr/tesseract):
 
 ```bash
-uv sync
+uv sync --extra ml --extra ocr
 ```
 
 ```bash

@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>بيان في دقيقتين</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -89,14 +91,14 @@ a{color:var(--green)}
 <div class="wrap" dir="rtl" lang="ar">
 
 <section>
-  <span class="eyebrow">مشروع بيان · ديسمبر 2026</span>
+  <span class="eyebrow">مشروع بيان · ديسمبر 2026 · <a href="https://ide21.github.io/Bayan-Project/reports/showcase_en.html" lang="en">English</a></span>
   <h1>بيان</h1>
   <p class="thesis">يقرأ القوائم المالية للشركات السعودية المدرجة، وأغلبها صور ممسوحة، ويتنبأ هل يرتفع صافي الربح في الربع القادم، ويشرح كل توقع بأرقام التقرير. <strong>وأهم ما وجده:</strong> الأرقام المنشورة وحدها تتفوق بالكاد على أبسط تنبؤ ممكن، وهو أن الربع القادم يشبه هذا الربع.</p>
   <p class="en" lang="en">Bayan reads Saudi listed companies' financial statements, mostly scanned images, forecasts next-quarter net income, and explains each forecast. Its main finding: published figures alone barely beat persistence.</p>
   <div class="facts">
     <div class="fact"><b>2,159</b><span>تقريرًا قرأها البرنامج بلا إدخال يدوي، من 114 شركة</span></div>
     <div class="fact"><b>15%</b><span>فقط وجدت فيها أداة الجداول الجاهزة Camelot إجمالي الأصول، في 40 تقريرًا قرأها بيان صحيحًا</span></div>
-    <div class="fact warn"><b>+0.018</b><span>تفوق النموذج على الثبات في AUC، وفترة الثقة تشمل الصفر</span></div>
+    <div class="fact warn"><b>+0.047</b><span>تفوق النموذج على الثبات في تنبؤ التراجع الكبير على الاختبار المقفل، وفترة الثقة فوق الصفر بالكاد. وفي الهدف الأصلي +0.021 غير مثبت</span></div>
   </div>
   <div class="flow" aria-label="خطوات العمل">
     <span>PDF من تداول</span><i>←</i><span>نص أو OCR</span><i>←</i><span>القوائم والأرقام</span><i>←</i><span>فحوص محاسبية</span><i>←</i><span>ميزات بتاريخ النشر</span><i>←</i><span>XGBoost</span><i>←</i><span>شرح SHAP</span>
@@ -155,7 +157,7 @@ a{color:var(--green)}
 
 <footer>
   <span>البيانات مطلوبة من تداول السعودية بموافقة على الاستخدام غير التجاري. لا تُنشر الملفات ولا الأرقام المستخرجة، والصفحة تعرض نسبًا مجمّعة وشركات وهمية فقط. بيان أداة بحث، وليس توصية استثمارية.</span>
-  <span>التفاصيل الكاملة في تقرير الاستخراج والنموذج، بالعربية والإنجليزية: <span class="num" dir="ltr">reports/extraction_report.html</span>. المستودع خاص ومتاح عند الطلب. الكود يعمل بلا بيانات تداول: <span class="num" dir="ltr">uv run python -m bayan.synthetic</span></span>
+  <span>التفاصيل الكاملة في <a href="https://ide21.github.io/Bayan-Project/reports/extraction_report.html">تقرير الاستخراج والنموذج</a>، والكود والسجل الكامل في <a href="https://github.com/IDE21/Bayan-Project" dir="ltr">github.com/IDE21/Bayan-Project</a>. الكود يعمل بلا بيانات تداول: <span class="num" dir="ltr">uv run python -m bayan.synthetic</span></span>
 </footer>
 </div>
 
