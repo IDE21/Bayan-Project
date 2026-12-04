@@ -71,6 +71,14 @@ uv run python -m bayan.extract.pilot holdout3
 
 The last two need the reports locally in `data/raw/tadawul/`, which are not in the repository.
 
+### Running without Tadawul data
+
+A synthetic sample creates 24 fictional companies, writes 528 PDF reports for them, and runs every step: extraction and checks, the quarterly panel and target, features, walk-forward validation, and explanations. It takes about 10 seconds, and every figure is made up and represents no company:
+
+```bash
+uv run python -m bayan.synthetic
+```
+
 ## Repository layout
 
 | Path | Contents |

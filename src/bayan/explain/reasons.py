@@ -49,6 +49,8 @@ def sentence(feature: str, value: float) -> str | None:
     if feature == "margin":
         return f"هامش صافي الربح في هذا الربع {value * 100:.0f}%"
     if feature == "margin_change":
+        if abs(value) < 0.005:
+            return "هامش صافي الربح لم يتغير تقريبًا عن السنة الماضية"
         return f"هامش صافي الربح تغيّر {value * 100:+.0f} نقطة عن السنة الماضية"
     if feature == "roa":
         return f"العائد على الأصول في الربع {value * 100:.1f}%"
