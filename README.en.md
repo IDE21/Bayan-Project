@@ -31,7 +31,9 @@ Extraction is measured on companies the code never saw while being fixed. Each s
 | "Clean" reports that also pass the comparative check | 67.6% to 72.4% |
 | Target | 85% |
 
-The model on 134 companies reached an AUC of 0.722 against 0.704 for persistence, and the confidence interval of the difference (−0.010 to +0.044) includes zero. It wins in cyclical sectors and trails in stable ones. We tested Arabic text twice, from the financial statements and from the board report, and it added nothing beyond the numbers (AUC difference between −0.001 and +0.001), so the text gate is closed and the model stays numbers-only. Details in the [model test](reports/market_model.md) (Arabic).
+The model on 134 companies reached an AUC of 0.722 against 0.704 for persistence, and the confidence interval of the difference (−0.010 to +0.044) includes zero. It wins in cyclical sectors and trails in stable ones. We tested Arabic text twice, from the financial statements and from the board report, and it added nothing beyond the numbers (AUC difference between −0.001 and +0.001), so the text gate is closed and the model stays numbers-only.
+
+The locked test set was then opened once: the last four quarters, 483 examples. On the original target the gain over persistence stayed at +0.021, with an interval that includes zero. On the pre-registered large-decline target (more than 20%), XGBoost reached 0.762 against 0.715, a gain of +0.047 with an interval of +0.005 to +0.085: the first result that excludes zero, but only just, and it needs confirming on new quarters. Details in the [model test](reports/market_model.md) (Arabic).
 
 Details in the [extraction report](reports/pilot.md) (Arabic).
 

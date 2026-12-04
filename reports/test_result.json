@@ -1,0 +1,128 @@
+{
+ "growth_over_5pct": {
+  "n_test": 483,
+  "companies": 131,
+  "positive_rate": 0.499,
+  "test_quarters": [
+   "2025Q3",
+   "2025Q4",
+   "2026Q1",
+   "2026Q2"
+  ],
+  "metrics": {
+   "base_rate": {
+    "auc": 0.534,
+    "f1": 0.666,
+    "accuracy": 0.499,
+    "brier": NaN
+   },
+   "trend_now": {
+    "auc": 0.62,
+    "f1": 0.578,
+    "accuracy": 0.592,
+    "brier": NaN
+   },
+   "trend_last_year": {
+    "auc": 0.429,
+    "f1": 0.455,
+    "accuracy": 0.47,
+    "brier": NaN
+   },
+   "persistence": {
+    "auc": 0.668,
+    "f1": 0.583,
+    "accuracy": 0.623,
+    "brier": NaN
+   },
+   "logistic": {
+    "auc": 0.633,
+    "f1": 0.617,
+    "accuracy": 0.607,
+    "brier": 0.246
+   },
+   "xgboost": {
+    "auc": 0.689,
+    "f1": 0.64,
+    "accuracy": 0.607,
+    "brier": 0.23
+   }
+  },
+  "xgboost_vs_persistence": {
+   "diff": 0.021,
+   "ci95": [
+    -0.017,
+    0.059
+   ]
+  },
+  "logistic_vs_persistence": {
+   "diff": -0.035,
+   "ci95": [
+    -0.09,
+    0.016
+   ]
+  }
+ },
+ "decline_over_20pct": {
+  "n_test": 483,
+  "companies": 131,
+  "positive_rate": 0.308,
+  "test_quarters": [
+   "2025Q3",
+   "2025Q4",
+   "2026Q1",
+   "2026Q2"
+  ],
+  "metrics": {
+   "base_rate": {
+    "auc": 0.493,
+    "f1": 0.0,
+    "accuracy": 0.692,
+    "brier": NaN
+   },
+   "trend_now": {
+    "auc": 0.656,
+    "f1": 0.466,
+    "accuracy": 0.706,
+    "brier": NaN
+   },
+   "trend_last_year": {
+    "auc": 0.431,
+    "f1": 0.213,
+    "accuracy": 0.571,
+    "brier": NaN
+   },
+   "persistence": {
+    "auc": 0.715,
+    "f1": 0.517,
+    "accuracy": 0.729,
+    "brier": NaN
+   },
+   "logistic": {
+    "auc": 0.703,
+    "f1": 0.37,
+    "accuracy": 0.689,
+    "brier": 0.195
+   },
+   "xgboost": {
+    "auc": 0.762,
+    "f1": 0.468,
+    "accuracy": 0.741,
+    "brier": 0.176
+   }
+  },
+  "xgboost_vs_persistence": {
+   "diff": 0.047,
+   "ci95": [
+    0.005,
+    0.085
+   ]
+  },
+  "logistic_vs_persistence": {
+   "diff": -0.011,
+   "ci95": [
+    -0.065,
+    0.044
+   ]
+  }
+ }
+}

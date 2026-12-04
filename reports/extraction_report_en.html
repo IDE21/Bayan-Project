@@ -82,7 +82,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;direction:ltr;unico
   <div class="kpi"><b class="num">0.722</b><span>model AUC vs. 0.704 for persistence; the gain is not proven</span></div>
 </div>
 
-<div class="verdict"><strong>Bottom line:</strong> after six rounds of fixes, extraction passes automatically on 78.5% to 83.4% of reports from companies the fixes were not built on, and 67.6% to 72.4% are clean. The 85% bar is not met. On 134 companies the model beats persistence by about two points (0.722 vs. 0.704), but the 95% CI of the gain (−0.010 to +0.044) includes zero. We tried Arabic text twice, from the financial statements and from the board report, and it added nothing over the numbers. <strong>The text gate is closed; the model stays numbers-only.</strong><p class="unknown"><strong>Are the passing figures correct?</strong> Two manual audits of random passing reports (20, then 30). In the second, net income, the figure we forecast, was correct in every case we could verify. The errors we found were in insurance statements, then in earnings per share, and both are fixed.</p></div>
+<div class="verdict"><strong>Bottom line:</strong> after six rounds of fixes, extraction passes automatically on 78.5% to 83.4% of reports from companies the fixes were not built on, and 67.6% to 72.4% are clean. The 85% bar is not met. On 134 companies the model beats persistence by about two points (0.722 vs. 0.704), but the 95% CI of the gain (−0.010 to +0.044) includes zero. We tried Arabic text twice, from the financial statements and from the board report, and it added nothing over the numbers. <strong>The text gate is closed; the model stays numbers-only.</strong> On the locked test set, opened once, the original target's gain stayed unestablished (+0.021), and the model beat persistence on the large-decline target by +0.047, with a CI of +0.005 to +0.085: above zero, but only just.<p class="unknown"><strong>Are the passing figures correct?</strong> Two manual audits of random passing reports (20, then 30). In the second, net income, the figure we forecast, was correct in every case we could verify. The errors we found were in insurance statements, then in earnings per share, and both are fixed.</p></div>
 
 <h2>Why this matters</h2>
 <p>Bayan forecasts whether Saudi listed companies' net income will rise next quarter. The model needs figures from thousands of financial reports, most of them scanned PDFs. Entering them by hand is not feasible for the whole market, so the question is: how many reports can the program read on its own, accurately?</p>
@@ -356,11 +356,28 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;direction:ltr;unico
 <li><strong>Limit:</strong> the synthetic reports are clean text with no images, so they do not test OCR. They exist to run and check the code, not to measure accuracy.</li>
 </ul>
 
+<h2>The locked test set: opened once</h2>
+<p>The last four quarters, 2025 Q3 to 2026 Q2, were opened once for both targets together. The script that opens them was committed before it ran and refuses a second run; features and settings are unchanged, and the comparison is with persistence, the baseline chosen on validation. 483 examples from 131 companies.</p>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Growth above 5%</th><th>Decline beyond 20%</th></tr>
+<tr><td>Persistence</td><td class="n">0.668</td><td class="n">0.715</td></tr>
+<tr><td>Logistic regression</td><td class="n">0.633</td><td class="n">0.703</td></tr>
+<tr><td>XGBoost</td><td class="n">0.689</td><td class="n">0.762</td></tr>
+<tr><td>Gain over persistence</td><td class="n">+0.021</td><td class="n">+0.047</td></tr>
+<tr><td>95% CI</td><td class="n">−0.017 to +0.059</td><td class="n">+0.005 to +0.085</td></tr>
+</table></div>
+<ul>
+<li><strong>Original target:</strong> the same gain as on validation, with an interval that includes zero. Not established.</li>
+<li><strong>Decline target:</strong> the project's first result whose interval excludes zero. The model ranks companies at risk of a large decline about five points better than persistence, which is what early warning needs.</li>
+<li><strong>But the evidence is weak:</strong> the lower bound, +0.005, is barely above zero. We tested two targets, so the chance that one crosses zero by luck is above 5%. And on validation this target did not meet the condition. A promising signal that needs confirming on new quarters.</li>
+<li><strong>After opening:</strong> no changes to features or settings; any experiment from now on is exploratory.</li>
+</ul>
+
 <h2>Decision and next steps</h2>
-<div class="verdict"><strong>The model stays numbers-only, and its gain over persistence is small and not established.</strong> We tried six times: more data, richer features, two Arabic texts, and a pre-registered alternative target. The explanations show why: the model relies on the persistence comparison itself.</div>
+<div class="verdict"><strong>The model stays numbers-only. On the locked test set its gain over persistence is not established for the original target, and a weak but above-zero signal appeared for the large-decline target.</strong> We tried six times: more data, richer features, two Arabic texts, and a pre-registered alternative target. The explanations show why: the model relies on the persistence comparison itself.</div>
 <p>Improvement steps, each with its reason, cost and success measure, written before the work starts:</p>
 <ol>
-<li><strong>Open the locked test set once.</strong> Reason: every figure above comes from validation quarters, and only the test decides. Cost: an hour. Measure: we report the figure as it comes, for both targets and the baselines, with no changes after it.</li>
+<li><strong>Confirm the decline signal on new quarters.</strong> Reason: the test result is barely above zero, and comes from two targets. Cost: waiting for 2026 results to be published, then a one-hour run with no changes. Measure: a gain over persistence whose interval excludes zero on the new quarters.</li>
 <li><strong>Extract the rest of the market, about 200 companies.</strong> Reason: the confidence interval narrowed from 0.12 to 0.054 as validation examples grew from 160 to 993. Cost: two weeks, mostly manual downloading. Measure: an interval narrower than 0.035, settling whether the gain is real or close to zero.</li>
 <li><strong>Data beyond the statements:</strong> dividends and company announcements. Reason: numbers and text carried no signal beyond persistence, so any signal lies outside them. Cost: a new Tadawul approval, then three weeks. Measure: an AUC gain whose confidence interval excludes zero, against a pre-registered bar.</li>
 <li><strong>Raise extraction to 85%.</strong> Reason: most remaining failures are in older, scanned 2022 reports. Cost: a week. Measure: 85% on a new sample the code has not seen.</li>
