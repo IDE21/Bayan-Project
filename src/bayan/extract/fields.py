@@ -452,11 +452,15 @@ def _merge_split_labels(rows: list[Row]) -> list[Row]:
     k = 0
     while k < len(rows):
         r = rows[k]
-        if all(v is None for v in r.values) and re.match(r"net (income|profit|loss)", _norm(r.label)) and len(r.label) < 60:
+        # «Earnings per share to / net income for the period / Basic»: هذا سطر ربحية السهم لا صافي الربح
+        after_eps = k > 0 and "per share" in _norm(rows[k - 1].label)
+        if (all(v is None for v in r.values) and re.match(r"net (income|profit|loss)", _norm(r.label))
+                and len(r.label) < 60 and not after_eps):
             lab, j = r.label, k + 1
             while j < len(rows) and j <= k + 2 and all(v is None for v in rows[j].values) and rows[j].label:
                 lab, j = lab + " " + rows[j].label, j + 1
-            if j < len(rows) and any(v is not None for v in rows[j].values) and len(rows[j].label) < 40:
+            if (j < len(rows) and any(v is not None for v in rows[j].values) and len(rows[j].label) < 40
+                    and not re.search(r"\b(basic|diluted)\b", _norm(rows[j].label))):
                 out.append(dataclasses.replace(rows[j], label=lab + " " + rows[j].label))
                 k = j + 1
                 continue

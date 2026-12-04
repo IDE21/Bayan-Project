@@ -288,3 +288,15 @@ def test_old_insurance_net_income_is_shareholders_share():
             Row(1, "Net income / (loss) attributable to shareholders' operations", [8193.0, -18897.0])]
     total, owners, nci, _ = pick_net_income(rows)
     assert total.values[0] == 8193.0 and owners.values[0] == 8193.0 and nci is None
+
+
+def test_eps_heading_is_not_net_income():
+    # «Earnings per share to / net income for the period / Basic 0.38» ليس صافي الربح
+    rows = [Row(1, "Period profit", [53264087.0, 88616152.0]),
+            Row(1, "Total comprehensive income", [53264087.0, 88616152.0]),
+            Row(1, "Earnings per share to", [None, None]),
+            Row(1, "net income for the", [None, None]),
+            Row(1, "period (Saudi Riyals): 13", [None, None]),
+            Row(1, "Basic", [0.38, 0.63])]
+    total, owners, _, _ = pick_net_income(rows)
+    assert total.values[0] == 53264087.0 and owners is None

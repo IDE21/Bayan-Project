@@ -28,7 +28,7 @@ Extraction is measured on companies the code never saw while being fixed. Each s
 | Metric | Result |
 | --- | --- |
 | Reports passing all three checks automatically | 78.5% to 83.4% across three samples the fixes were not built on |
-| "Clean" reports that also pass the comparative check | 67.3% to 72.4% |
+| "Clean" reports that also pass the comparative check | 67.6% to 72.4% |
 | Target | 85% |
 
 The model on 116 companies reached an AUC of 0.730 against 0.714 for persistence, and the confidence interval of the difference (−0.014 to +0.047) includes zero. It wins in cyclical sectors and trails in stable ones. Details in the [model test](reports/market_model.md) (Arabic).
