@@ -23,12 +23,12 @@ Saudi companies publish thousands of quarterly reports as PDFs, and most of thei
 
 ## Results so far
 
-Extraction is measured on companies the code never saw while being fixed. The latest, the fifth sample, was drawn at random within each sector (18 companies, 341 reports):
+Extraction is measured on companies the code never saw while being fixed. Each sample was drawn at random within each sector, about 18 companies and 340 reports each:
 
 | Metric | Result |
 | --- | --- |
-| Reports passing all three checks automatically | 76.8% (95% CI: 66.5% to 85.6%); 77% to 82% across four samples |
-| "Clean" reports that also pass the comparative check | 66.9% |
+| Reports passing all three checks automatically | 78.5% to 83.4% across three samples the fixes were not built on |
+| "Clean" reports that also pass the comparative check | 67.3% to 72.4% |
 | Target | 85% |
 
 The model on 116 companies reached an AUC of 0.730 against 0.714 for persistence, and the confidence interval of the difference (−0.014 to +0.047) includes zero. It wins in cyclical sectors and trails in stable ones. Details in the [model test](reports/market_model.md) (Arabic).

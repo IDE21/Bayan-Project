@@ -616,7 +616,7 @@ def _fields(pages: list[Page]) -> dict:
     tl = _first(bs, r"^total liabilities$|^total liabilities ", exclude=r"equity|discontinu")
     tlc = _first(bs, r"^total current liabilities")
     tlnc = _first(bs, r"^total non ?current liabilities")
-    tle = _first(bs, r"^total liabilities and (shareholders' |stockholders' )?equity|^total (shareholders' |shareholders )?equity and liabilities")
+    tle = _first(bs, r"^total liabilities and (shareholders' |stockholders' )?equity|^total equity and liabilities")
     rev = _first(is_, r"^(total )?(operating )?(revenues?|sales)$|^revenues? |^sales |^net sales|^total operating income",
                  exclude=r"cost|other|share")
     total, owners, nci, total_alts = pick_net_income(is_)
