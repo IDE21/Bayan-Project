@@ -1,0 +1,218 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بيان في دقيقتين</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* تخطيط: عمود قراءة واحد يبدأ بالأطروحة، ثم تجربة الشرح، ثم الدليل، ثم الخطوات */
+:root{
+  --bg:#F5F8F6; --surface:#FFFFFF; --fg:#13211C; --muted:#56675F; --line:#D6E0DB;
+  --green:#0F5E4B; --green-soft:#DCEBE5; --gold:#B8901A; --gold-soft:#F4EBC8;
+  --bad:#B4462F; --bad-soft:#F6E1DA;
+  --display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1512; --surface:#15201C; --fg:#E5EEE9; --muted:#9AAEA6; --line:#2A3832;
+  --green:#4FB894; --green-soft:#1B3A30; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1512; --surface:#15201C; --fg:#E5EEE9; --muted:#9AAEA6; --line:#2A3832;
+  --green:#4FB894; --green-soft:#1B3A30; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16.5px;line-height:1.8;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-block:44px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h1{font-family:var(--display);font-size:clamp(2.6rem,7vw,3.6rem);color:var(--green);font-weight:700}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0;max-width:66ch}
+section{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+.thesis{font-size:1.2rem;max-width:58ch}
+.thesis strong{color:var(--green)}
+.en{direction:ltr;text-align:left;color:var(--muted);font-size:.92rem;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fact b{font-family:var(--mono);font-size:1.7rem;font-weight:500;color:var(--green);line-height:1.3;direction:ltr;text-align:right}
+.fact.warn b{color:var(--gold)}
+.fact span{font-size:.9rem;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.92rem}
+.flow span{background:var(--green-soft);color:var(--fg);border-radius:6px;padding:4px 10px}
+.flow i{color:var(--muted);font-style:normal}
+/* تجربة الشرح */
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--surface)}
+.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.prob{font-family:var(--mono);font-size:2.4rem;line-height:1;color:var(--green)}
+.prob.low{color:var(--bad)}
+.meta{color:var(--muted);font-size:.9rem}
+.gauge{height:10px;border-radius:99px;background:var(--line);overflow:hidden;direction:ltr}
+.gauge div{height:100%;background:var(--green);transition:width .4s ease}
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.reason{display:grid;grid-template-columns:1fr 160px;gap:6px 16px;align-items:center}
+.reason p{font-size:.98rem}
+.reason small{color:var(--muted);font-size:.82rem;display:block}
+.bar{position:relative;height:16px;direction:ltr}
+.bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bar div{position:absolute;top:2px;height:12px;border-radius:3px}
+.outcome{font-size:.92rem;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.outcome.ok{background:var(--green-soft)} .outcome.no{background:var(--bad-soft)}
+.note{font-size:.85rem;color:var(--muted)}
+/* رسم الفروق */
+.forest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}
+.frow .lab{font-size:.93rem}
+.frow .lab small{display:block;color:var(--muted);font-size:.8rem}
+.track{position:relative;height:36px;direction:ltr}
+.track .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--bad)}
+.track .ci{position:absolute;top:25px;height:2px;background:var(--gold)}
+.track .pt{position:absolute;top:20px;width:12px;height:12px;border-radius:50%;background:var(--green);transform:translateX(-6px)}
+.track .val{position:absolute;top:0;line-height:1.4;font-family:var(--mono);font-size:.72rem;color:var(--muted);transform:translateX(-50%)}
+.axis{direction:ltr;position:relative;height:18px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+ul,ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}
+.steps li b{display:block}
+.steps li span{color:var(--muted);font-size:.92rem}
+.share{display:flex;align-items:center;gap:12px}
+.share .big{font-family:var(--mono);font-size:2.2rem;color:var(--gold);line-height:1}
+footer{border-top:1px solid var(--line);padding-top:18px;font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+a{color:var(--green)}
+@media (max-width:560px){.reason{grid-template-columns:1fr}.frow{grid-template-columns:1fr;gap:2px}}
+@media (prefers-reduced-motion:reduce){.gauge div{transition:none}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+
+<section>
+  <span class="eyebrow">مشروع بيان · ديسمبر 2026 · <a href="https://ide21.github.io/Bayan-Project/reports/showcase_en.html" lang="en">English</a></span>
+  <h1>بيان</h1>
+  <p class="thesis">يقرأ القوائم المالية للشركات السعودية المدرجة، وأغلبها صور ممسوحة، ويتنبأ هل يرتفع صافي الربح في الربع القادم، ويشرح كل توقع بأرقام التقرير. <strong>وأهم ما وجده:</strong> الأرقام المنشورة وحدها تتفوق بالكاد على أبسط تنبؤ ممكن، وهو أن الربع القادم يشبه هذا الربع.</p>
+  <p class="en" lang="en">Bayan reads Saudi listed companies' financial statements, mostly scanned images, forecasts next-quarter net income, and explains each forecast. Its main finding: published figures alone barely beat persistence.</p>
+  <div class="facts">
+    <div class="fact"><b>2,159</b><span>تقريرًا قرأها البرنامج بلا إدخال يدوي، من 114 شركة</span></div>
+    <div class="fact"><b>15%</b><span>فقط وجدت فيها أداة الجداول الجاهزة Camelot إجمالي الأصول، في 40 تقريرًا قرأها بيان صحيحًا</span></div>
+    <div class="fact warn"><b>+0.047</b><span>تفوق النموذج على الثبات في تنبؤ التراجع الكبير على الاختبار المقفل، وفترة الثقة فوق الصفر بالكاد. وفي الهدف الأصلي +0.021 غير مثبت</span></div>
+  </div>
+  <div class="flow" aria-label="خطوات العمل">
+    <span>PDF من تداول</span><i>←</i><span>نص أو OCR</span><i>←</i><span>القوائم والأرقام</span><i>←</i><span>فحوص محاسبية</span><i>←</i><span>ميزات بتاريخ النشر</span><i>←</i><span>XGBoost</span><i>←</i><span>شرح SHAP</span>
+  </div>
+</section>
+
+<section>
+  <h2>جرّب الشرح</h2>
+  <p>لكل توقع، أكبر ثلاثة أسباب من قيم SHAP، مكتوبة بأرقام التقرير. الأمثلة من العيّنة الصناعية: شركات وهمية مرّت بالخطوات نفسها من ملف PDF إلى الشرح، لأن شروط تداول لا تسمح بعرض أرقام شركة حقيقية.</p>
+  <div class="demo">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="head">
+      <span class="prob" id="prob">0%</span>
+      <div><div id="title"></div><div class="meta" id="meta"></div></div>
+    </div>
+    <div class="gauge" aria-hidden="true"><div id="gauge"></div></div>
+    <ol class="reasons" id="reasons"></ol>
+    <div class="outcome" id="outcome"></div>
+    <p class="note">الشريط يبيّن اتجاه السبب وحجمه: لليمين يرفع احتمال النمو، ولليسار يخفضه. ونعرض ما حدث فعلًا، لأن النموذج يخطئ كثيرًا.</p>
+  </div>
+</section>
+
+<section>
+  <h2>ست محاولات على التحقق، ثم الاختبار المقفل</h2>
+  <p>كل صف تفوّق XGBoost على خط الثبات في AUC، على أرباع لم يتدرب عليها، مع فترة ثقة 95% بإعادة سحب الشركات. النجاح يعني أن تكون الفترة كلها يمين الخط الأحمر. آخر صفين من الاختبار المقفل، وقد فُتح مرة واحدة للهدفين معًا.</p>
+  <div class="forest" id="forest"></div>
+  <p>زيادة البيانات ضيّقت الفترة إلى النصف، والنص العربي لم يغيّر شيئًا. وفي الاختبار المقفل عبر هدف التراجع الكبير الصفر لأول مرة، لكن بالكاد. ولأننا اختبرنا هدفين، نعدّها إشارة واعدة للإنذار المبكر تحتاج تأكيدًا على أرباع جديدة، لا نتيجة محسومة. والهدف البديل سُجّل في المستودع قبل حساب أي نتيجة عليه.</p>
+</section>
+
+<section class="split">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2>لماذا؟ الشرح نفسه يجيب</h2>
+    <div class="share"><span class="big">80%</span><p>من التوقعات سببها الأول المقارنة نفسها التي يستخدمها خط الثبات: ربح هذا الربع مقابل أساس المقارنة القادم.</p></div>
+    <p>النموذج في جوهره خط الثبات مع تعديلات صغيرة ومنطقية محاسبيًا، مثل أساس مقارنة ضعيف بشكل استثنائي. الأرقام المنشورة تكاد لا تحمل عن الربع القادم أكثر مما يحمله الربع الحالي.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2>كيف نثق بالنتيجة</h2>
+    <ul>
+      <li>المعيار وشرط النجاح يُكتبان قبل رؤية أي نتيجة.</li>
+      <li>الاستخراج يُقاس على شركات لم يرها الكود، بعينة جديدة لكل قياس.</li>
+      <li>كل رقم يدخل الميزة بتاريخ نشره فقط، ومثبت باختبارات.</li>
+      <li>آخر أربعة أرباع اختبار مقفل، فُتح مرة واحدة بسكربت ثُبّت في المستودع قبل تشغيله.</li>
+      <li>مراجعتان يدويتان: صافي الربح صحيح في كل ما أمكن التحقق منه.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>الخطوات التالية</h2>
+  <ol class="steps">
+    <li><b>تأكيد إشارة التراجع على أرباع جديدة</b><span>نتيجة الاختبار بالكاد فوق الصفر ومن هدفين. حين تُنشر نتائج 2026 نشغّل النموذج نفسه بلا أي تعديل.</span></li>
+    <li><b>استخراج بقية السوق، نحو 200 شركة</b><span>فترة الثقة ضاقت من 0.12 إلى 0.054 لما زادت أمثلة التحقق ستة أضعاف. مضاعفتها مرة أخرى تكفي لحسم الفرق، أو لإثبات أنه قريب من الصفر.</span></li>
+    <li><b>بيانات من خارج القوائم</b><span>توزيعات الأرباح وإعلانات الشركات في تداول. إن كانت الأرقام لا تحمل إشارة، فالإشارة إن وُجدت خارجها. يحتاج موافقة جديدة من تداول.</span></li>
+  </ol>
+</section>
+
+<footer>
+  <span>البيانات مطلوبة من تداول السعودية بموافقة على الاستخدام غير التجاري. لا تُنشر الملفات ولا الأرقام المستخرجة، والصفحة تعرض نسبًا مجمّعة وشركات وهمية فقط. بيان أداة بحث، وليس توصية استثمارية.</span>
+  <span>التفاصيل الكاملة في <a href="https://ide21.github.io/Bayan-Project/reports/extraction_report.html">تقرير الاستخراج والنموذج</a>، والكود والسجل الكامل في <a href="https://github.com/IDE21/Bayan-Project" dir="ltr">github.com/IDE21/Bayan-Project</a>. الكود يعمل بلا بيانات تداول: <span class="num" dir="ltr">uv run python -m bayan.synthetic</span></span>
+</footer>
+</div>
+
+<script>
+const EX=[
+ {name:"شركة وهمية S004",sector:"التأمين",q:"تقرير الربع الأول 2025",prob:.781,actual:0,r:[
+  ["أساس المقارنة القادم يساوي 0.9 ضعف متوسط ربح الربع في آخر سنة",.762],
+  ["صافي ربح هذا الربع +42% عن الربع نفسه في السنة الماضية",.427],
+  ["العائد على الأصول في الربع 5.4%",.272]]},
+ {name:"شركة وهمية S015",sector:"البنوك",q:"تقرير الربع الأول 2025",prob:.311,actual:0,r:[
+  ["أساس المقارنة القادم يساوي 1.1 ضعف متوسط ربح الربع في آخر سنة",-.836],
+  ["العائد على حقوق الملكية في الربع 6.4%",-.416],
+  ["صافي ربح هذا الربع −14% عن الربع الذي قبله",.384]]},
+ {name:"شركة وهمية S020",sector:"التجزئة",q:"تقرير الربع الأول 2025",prob:.184,actual:1,r:[
+  ["العائد على الأصول في الربع 1.6%",-.617],
+  ["الربع المماثل للقادم نما −36% في السنة الماضية",.432],
+  ["صافي ربح هذا الربع −21% عن الربع نفسه في السنة الماضية",-.418]]},
+ {name:"شركة وهمية S011",sector:"المواد الأساسية",q:"تقرير الربع الأول 2025",prob:.055,actual:1,r:[
+  ["أساس المقارنة القادم يساوي 1.1 ضعف متوسط ربح الربع في آخر سنة",-.842],
+  ["العائد على الأصول في الربع 1.7%",-.528],
+  ["العائد على حقوق الملكية في الربع 6.2%",-.33]]}
+];
+const $=id=>document.getElementById(id);
+const MAXS=.9;
+function show(i){
+  const e=EX[i];
+  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  const p=Math.round(e.prob*100);
+  $('prob').textContent=p+'%';$('prob').className='prob'+(e.prob<.5?' low':'');
+  $('title').textContent='احتمال أن ينمو صافي الربح أكثر من 5% في الربع القادم';
+  $('meta').textContent=e.name+' · '+e.sector+' · '+e.q;
+  $('gauge').style.width=p+'%';
+  $('reasons').innerHTML=e.r.map(([t,s])=>{const w=Math.min(Math.abs(s)/MAXS,1)*50;const up=s>0;
+    return `<li class="reason"><p>${t}<small>${up?'يرفع':'يخفض'} احتمال النمو</small></p><div class="bar" aria-hidden="true"><div style="${up?'left:50%':'left:'+(50-w)+'%'};width:${w}%;background:var(--${up?'green':'bad'})"></div></div></li>`}).join('');
+  const pred=e.prob>.5?1:0,ok=pred===e.actual;
+  const o=$('outcome');o.className='outcome '+(ok?'ok':'no');
+  o.textContent=(e.actual?'ما حدث: نما الربح أكثر من 5%.':'ما حدث: لم ينمُ الربح أكثر من 5%.')+(ok?' التوقع أصاب.':' التوقع أخطأ.');
+}
+$('tabs').innerHTML=EX.map((e,i)=>`<button role="tab" id="tab${i}" aria-selected="false">${e.name.replace('شركة وهمية ','')}</button>`).join('');
+[...$('tabs').children].forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+
+// فروق AUC عن الثبات مع فترة الثقة
+const F=[
+ ["20 شركة","160 مثال تحقق",.05,-.01,.11],
+ ["116 شركة","848 مثالًا",.017,-.014,.047],
+ ["134 شركة","993 مثالًا، النموذج المعتمد",.018,-.010,.044],
+ ["+ نص القوائم العربي","كثافة الكلمات والنبرة",.017,-.010,.042],
+ ["+ تقرير مجلس الإدارة","النص العربي الثاني",.019,-.010,.046],
+ ["هدف التراجع الكبير","مسجّل مسبقًا",.021,-.009,.049],
+ ["الاختبار المقفل: الهدف الأصلي","483 مثالًا، فُتح مرة واحدة",.021,-.017,.059],
+ ["الاختبار المقفل: التراجع الكبير","الفترة فوق الصفر بالكاد",.047,.005,.085]
+];
+const lo=-.03,hi=.12,X=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+const fz=$('forest');
+fz.innerHTML=F.map(([a,b,d,l,h])=>`<div class="frow"><div class="lab">${a}<small>${b}</small></div><div class="track"><div class="zero" style="left:${X(0)}"></div><div class="ci" style="left:${X(l)};width:calc(${X(h)} - ${X(l)})"></div><div class="pt" style="left:${X(d)}"></div><span class="val" style="left:${X(d)}">${d>0?'+':''}${d.toFixed(3)}</span></div></div>`).join('')
+ +`<div class="frow"><div></div><div class="axis">${[-.02,0,.02,.04,.06,.08,.1].map(v=>`<span style="left:${X(v)}">${v>0?'+':''}${v.toFixed(2)}</span>`).join('')}</div></div>`;
+</script>

@@ -1,0 +1,58 @@
+{
+ "target": "next_growth < -0.2",
+ "n_val": 993,
+ "positive_rate": 0.296,
+ "metrics": {
+  "base_rate": {
+   "auc": 0.518,
+   "f1": 0.0,
+   "accuracy": 0.704,
+   "brier": NaN
+  },
+  "trend_now": {
+   "auc": 0.659,
+   "f1": 0.456,
+   "accuracy": 0.707,
+   "brier": NaN
+  },
+  "trend_last_year": {
+   "auc": 0.481,
+   "f1": 0.269,
+   "accuracy": 0.601,
+   "brier": NaN
+  },
+  "persistence": {
+   "auc": 0.722,
+   "f1": 0.524,
+   "accuracy": 0.745,
+   "brier": NaN
+  },
+  "logistic": {
+   "auc": 0.672,
+   "f1": 0.444,
+   "accuracy": 0.697,
+   "brier": 0.214
+  },
+  "xgboost": {
+   "auc": 0.744,
+   "f1": 0.435,
+   "accuracy": 0.723,
+   "brier": 0.184
+  }
+ },
+ "best_baseline": "persistence",
+ "xgboost_vs_best": {
+  "diff": 0.021,
+  "ci95": [
+   -0.009,
+   0.049
+  ]
+ },
+ "logistic_vs_best": {
+  "diff": -0.051,
+  "ci95": [
+   -0.098,
+   -0.004
+  ]
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "source": "board",
+ "n_val": 993,
+ "text_coverage_val": 0.974,
+ "metrics": {
+  "numbers": {
+   "xgboost": {
+    "auc": 0.722,
+    "f1": 0.693,
+    "accuracy": 0.649,
+    "brier": 0.22
+   },
+   "logistic": {
+    "auc": 0.652,
+    "f1": 0.655,
+    "accuracy": 0.618,
+    "brier": 0.249
+   },
+   "persistence": {
+    "auc": 0.704,
+    "f1": 0.635,
+    "accuracy": 0.66,
+    "brier": NaN
+   }
+  },
+  "numbers_text": {
+   "xgboost": {
+    "auc": 0.723,
+    "f1": 0.694,
+    "accuracy": 0.66,
+    "brier": 0.219
+   },
+   "logistic": {
+    "auc": 0.618,
+    "f1": 0.612,
+    "accuracy": 0.597,
+    "brier": 0.286
+   },
+   "persistence": {
+    "auc": 0.704,
+    "f1": 0.635,
+    "accuracy": 0.66,
+    "brier": NaN
+   }
+  },
+  "text_only": {
+   "xgboost": {
+    "auc": 0.573,
+    "f1": 0.588,
+    "accuracy": 0.548,
+    "brier": 0.263
+   },
+   "logistic": {
+    "auc": 0.546,
+    "f1": 0.57,
+    "accuracy": 0.536,
+    "brier": 0.293
+   },
+   "persistence": {
+    "auc": 0.704,
+    "f1": 0.635,
+    "accuracy": 0.66,
+    "brier": NaN
+   }
+  }
+ },
+ "diffs": {
+  "xgboost: numbers_text - numbers": {
+   "diff": 0.001,
+   "ci95": [
+    -0.01,
+    0.012
+   ]
+  },
+  "logistic: numbers_text - numbers": {
+   "diff": -0.035,
+   "ci95": [
+    -0.064,
+    -0.004
+   ]
+  },
+  "xgboost: text_only - persistence": {
+   "diff": -0.13,
+   "ci95": [
+    -0.183,
+    -0.075
+   ]
+  },
+  "logistic: text_only - persistence": {
+   "diff": -0.158,
+   "ci95": [
+    -0.209,
+    -0.105
+   ]
+  },
+  "xgboost: numbers_text - persistence": {
+   "diff": 0.019,
+   "ci95": [
+    -0.01,
+    0.046
+   ]
+  }
+ }
+}

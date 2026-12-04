@@ -306,8 +306,8 @@ def _join_offset_lines(rows: list[Row], ys: list[float], width: float) -> list[R
 
 # OCR قد يلصق الكلمات («PROFIT ORLOSS») أو يخطئ حرفًا («PROFT»)
 # العنوان قد ينقسم على سطرين مع ضجيج OCR بينهما: «STATEMENT OF : a\nFINANCIAL POSITION» (الاستثمار)
-_BS = re.compile(r"statement ?of\W{0,4}(\w\W{1,3})?financial ?position|balance ?sheet", re.I)
-_IS = re.compile(r"statement ?of ?(prof\w* ?(or|and) ?loss|income|operations)|income ?statement", re.I)
+_BS = re.compile(r"statements? ?of\W{0,4}(\w\W{1,3})?financial ?position|balance ?sheet", re.I)
+_IS = re.compile(r"statements? ?of ?(prof\w* ?(or|and) ?loss|income|operations)|income ?statement", re.I)
 # بعض الشركات تدمج الدخل والدخل الشامل في قائمة واحدة بعنوان «الدخل الشامل» (الدريس).
 # نقبلها احتياطًا فقط إن لم نجد قائمة دخل مستقلة، لأن غيرها يضع الدخل الشامل بعد قائمة الدخل.
 _CI = re.compile(r"statement ?of ?(profit ?(or|and) ?loss ?and ?other\W*)?comp\w*hensive ?income", re.I)
@@ -316,7 +316,9 @@ _STOP = re.compile(r"statement of cash flows?|statement of changes in (sharehold
 
 def _head(text: str, n: int = 400) -> str:
     # العنوان قد ينكسر على سطرين («statement of» ثم «financial position»)
-    return re.sub(r"\s+", " ", text)[:n]
+    s = re.sub(r"\s+", " ", text)[:n]
+    # عناوين متباعدة الحروف «S T A T E M E N T O F I N C O M E» (ملاذ للتأمين)
+    return re.sub(r"(?<=\b\w) (?=\w\b)", "", s)
 
 
 def load_pages(path: Path, cache_key: str | None = None, max_pages: int = MAX_PAGES,
@@ -398,8 +400,25 @@ def _fix_word(w: str) -> str:
     return m[0] if m else w
 
 
+_SPACED = re.compile(r"\b(?:[a-z] ){3,}[a-z]\b")
+_SEG_WORDS = set(_VOCAB) | {"and", "of", "the", "for", "to", "non", "after", "attributable", "loss"}
+
+
+def _segment(blob: str) -> str:
+    """«totalliabilitiesandequity» ← «total liabilities and equity»، أو تبقى كما هي إن لم تُقسَم."""
+    best: list[list[str] | None] = [[]] + [None] * len(blob)
+    for i in range(1, len(blob) + 1):
+        for j in range(max(0, i - 14), i):
+            if best[j] is not None and blob[j:i] in _SEG_WORDS:
+                best[i] = best[j] + [blob[j:i]]
+                break
+    return " ".join(best[-1]) if best[-1] else blob
+
+
 def _norm(s: str) -> str:
     s = s.lower().replace("’", "'").replace("‘", "'")
+    # حروف متباعدة «t o t a l a s s e t s» (ملاذ للتأمين): نجمعها ثم نقسمها كلمات
+    s = _SPACED.sub(lambda m: " " + _segment(m.group(0).replace(" ", "")) + " ", s)
     s = re.sub(r"[^a-z'/() ]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     return " ".join(_fix_word(w) for w in s.split(" ")) if s else s
@@ -433,11 +452,15 @@ def _merge_split_labels(rows: list[Row]) -> list[Row]:
     k = 0
     while k < len(rows):
         r = rows[k]
-        if all(v is None for v in r.values) and re.match(r"net (income|profit|loss)", _norm(r.label)) and len(r.label) < 60:
+        # «Earnings per share to / net income for the period / Basic»: هذا سطر ربحية السهم لا صافي الربح
+        after_eps = k > 0 and "per share" in _norm(rows[k - 1].label)
+        if (all(v is None for v in r.values) and re.match(r"net (income|profit|loss)", _norm(r.label))
+                and len(r.label) < 60 and not after_eps):
             lab, j = r.label, k + 1
             while j < len(rows) and j <= k + 2 and all(v is None for v in rows[j].values) and rows[j].label:
                 lab, j = lab + " " + rows[j].label, j + 1
-            if j < len(rows) and any(v is not None for v in rows[j].values) and len(rows[j].label) < 40:
+            if (j < len(rows) and any(v is not None for v in rows[j].values) and len(rows[j].label) < 40
+                    and not re.search(r"\b(basic|diluted)\b", _norm(rows[j].label))):
                 out.append(dataclasses.replace(rows[j], label=lab + " " + rows[j].label))
                 k = j + 1
                 continue
@@ -481,7 +504,8 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
     owners = nci = None
     start = None
     for k, r in enumerate(rows):
-        t = _norm(r.text)
+        # الدمج يضع «attributable to» في العنوان لا في النص (مدينة المعرفة)
+        t = _norm(r.text) + " " + _norm(r.label)
         if "attributable to" in t and "comprehensive" not in t and "per share" not in t and "earnings" not in t:
             start = k
             break
@@ -503,6 +527,10 @@ def pick_net_income(rows: list[Row]) -> tuple[Row | None, Row | None, Row | None
                 owners = r
             if owners and nci:
                 break
+    # التأمين قبل IFRS 17: «صافي الدخل للفترة» يسبق فائض عمليات التأمين والزكاة،
+    # فالربح النهائي هو العائد للمساهمين (ملاذ)
+    if owners and not nci and any(re.search(r"surp\S* attribut\w* to (the )?insurance", _norm(r.label)) for r in rows):
+        total = owners
     return total, owners, nci, [r.values[0] for r in totals]
 
 
@@ -583,12 +611,13 @@ def extract(path: Path, cache_key: str | None = None) -> dict:
 def _fields(pages: list[Page]) -> dict:
     st = statement_rows(pages)
     bs, is_ = st["bs"], st["is"]
-    ta = _first(bs, r"^total assets$|^total assets ")
+    # «إجمالي أصول العمليات المتوقفة» جزء من الأصول لا إجماليها (تبوك الزراعية)
+    ta = _first(bs, r"^total assets$|^total assets ", exclude=r"discontinu")
     te_pat = (r"^total (shareholders' |shareholders |stockholders' )?equity( |$)"
               r"|^net (shareholders' |shareholders )?equity$")
     # إجمالي حقوق الملكية يشمل الأقلية: نفضّله على «العائد لمساهمي البنك»، ونعود إليه إن لم يوجد غيره
     te = _first(bs, te_pat, exclude=r"liabilit|attributable|before") or _first(bs, te_pat, exclude=r"liabilit")
-    tl = _first(bs, r"^total liabilities$|^total liabilities ", exclude=r"equity")
+    tl = _first(bs, r"^total liabilities$|^total liabilities ", exclude=r"equity|discontinu")
     tlc = _first(bs, r"^total current liabilities")
     tlnc = _first(bs, r"^total non ?current liabilities")
     tle = _first(bs, r"^total liabilities and (shareholders' |stockholders' )?equity|^total equity and liabilities")
@@ -771,7 +800,7 @@ def main() -> None:
         return
     # «pilot»: الدفعة التجريبية (40 شركة). «holdout» و«holdout2»: شركات لم تُستخدم في أي إصلاح، للقياس النزيه.
     # وسيط ثانٍ اختياري (v2...) لإعادة التشغيل في ملف منفصل بعد إصلاح
-    if sys.argv[1:2] in (["pilot"], ["holdout"], ["holdout2"], ["holdout3"]):
+    if sys.argv[1:2] in (["pilot"], ["holdout"], ["holdout2"], ["holdout3"], ["holdout4"]):
         from bayan.ingest.tadawul import TADAWUL_RAW, load_filings
 
         name = sys.argv[1]

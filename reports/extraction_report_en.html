@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bayan Extraction Report</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
 <style>
@@ -66,25 +68,26 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 .en ul{padding-inline-start:20px}
 .mock::before{content:"Illustrative figures";display:block;font-family:var(--body);font-size:.72rem;color:var(--muted);margin-bottom:4px}
 .unknown{margin-top:8px;font-size:.95rem}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}
 </style>
 
 <div class="wrap" dir="ltr" lang="en">
 
 <h1>Can Bayan read financial reports on its own?</h1>
-<p class="lead">Automated extraction report: four rounds of fixes, three samples of Saudi listed companies, and 1,475 English financial reports read with no manual input.</p>
-<p class="meta">Bayan project · 28 November 2026 · <a href="extraction_report.html" lang="ar">النسخة العربية</a> · Data requested from Saudi Exchange (Tadawul), approved for non-commercial use</p>
+<p class="lead">Extraction and model report: six rounds of fixes, five samples of Saudi listed companies, 2,159 English financial reports read with no manual input, and a forecasting model on 134 companies.</p>
+<p class="meta">Bayan project · 4 December 2026 · <a href="extraction_report.html" lang="ar">النسخة العربية</a> · Data requested from Saudi Exchange (Tadawul), approved for non-commercial use</p>
 
 <div class="kpis">
-  <div class="kpi"><b class="num">1,475</b><span>reports read automatically</span></div>
-  <div class="kpi"><b class="num">78</b><span>companies in 13 sectors</span></div>
-  <div class="kpi warn"><b class="num">79.9%</b><span>pass automatically on 18 new companies after round 4; the bar is 85%</span></div>
-  <div class="kpi"><b class="num">5 s</b><span>median time to read one report</span></div>
+  <div class="kpi"><b class="num">2,159</b><span>reports read automatically in five samples</span></div>
+  <div class="kpi"><b class="num">134</b><span>companies in the model's data</span></div>
+  <div class="kpi warn"><b class="num">78.5–83.4%</b><span>pass automatically on three samples the fixes were not built on; the bar is 85%</span></div>
+  <div class="kpi"><b class="num">0.722</b><span>model AUC vs. 0.704 for persistence; the gain is not proven</span></div>
 </div>
 
-<div class="verdict"><strong>Bottom line:</strong> extraction reaches 88% on the companies we tuned on. On new companies it rose from 74.3% after round 3 to 79.9% after round 4. The 85% bar is not met yet, so we do not extract the whole market. The next fixes must target general patterns, not individual companies.<p class="unknown"><strong>Are the passing figures correct?</strong> We manually audited 20 random passing reports from unseen companies: 19 were fully correct (95%; 95% CI 76% to 99%). The single error exposed a recurring pattern in insurance statements, now fixed.</p></div>
+<div class="verdict"><strong>Bottom line:</strong> after six rounds of fixes, extraction passes automatically on 78.5% to 83.4% of reports from companies the fixes were not built on, and 67.6% to 72.4% are clean. The 85% bar is not met. On 134 companies the model beats persistence by about two points (0.722 vs. 0.704), but the 95% CI of the gain (−0.010 to +0.044) includes zero. We tried Arabic text twice, from the financial statements and from the board report, and it added nothing over the numbers. <strong>The text gate is closed; the model stays numbers-only.</strong> On the locked test set, opened once, the original target's gain stayed unestablished (+0.021), and the model beat persistence on the large-decline target by +0.047, with a CI of +0.005 to +0.085: above zero, but only just.<p class="unknown"><strong>Are the passing figures correct?</strong> Two manual audits of random passing reports (20, then 30). In the second, net income, the figure we forecast, was correct in every case we could verify. The errors we found were in insurance statements, then in earnings per share, and both are fixed.</p></div>
 
 <h2>Why this matters</h2>
-<p>Bayan forecasts whether Saudi listed companies' net income will rise next quarter. The model needs figures from hundreds of financial reports, most of them scanned PDFs. Entering them by hand is not feasible for the whole market, so the question is: how many reports can the program read on its own, accurately?</p>
+<p>Bayan forecasts whether Saudi listed companies' net income will rise next quarter. The model needs figures from thousands of financial reports, most of them scanned PDFs. Entering them by hand is not feasible for the whole market, so the question is: how many reports can the program read on its own, accurately?</p>
 <p>We fixed the bar before seeing any results: <strong>if 85% of reports pass automatically, we extract the whole market.</strong> Otherwise we fix the most frequent errors and measure again.</p>
 
 <h2>How the program reads a report</h2>
@@ -103,21 +106,23 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 </div>
 <p class="note">A report "passes automatically" if the statements are found and it clears gates 1 and 2. It is "clean" if it also clears gate 3.</p>
 
-<h2>Three samples, each with a role</h2>
+<h2>Five samples, each with a role</h2>
 <div class="scroll"><table>
 <tr><th>Sample</th><th>Companies</th><th>Reports</th><th>Role</th></tr>
 <tr><td>Pilot</td><td class="n">40</td><td class="n">760</td><td>Where fixes are developed</td></tr>
 <tr><td>Unseen (A)</td><td class="n">20</td><td class="n">380</td><td>Honest measurement after round 2, then used in round 3</td></tr>
 <tr><td>Unseen (B)</td><td class="n">18</td><td class="n">335</td><td>Honest measurement after round 3</td></tr>
+<tr><td>Unseen (C)</td><td class="n">18</td><td class="n">343</td><td>Honest measurement after round 4</td></tr>
+<tr><td>Unseen (D)</td><td class="n">18</td><td class="n">341</td><td>Honest measurement before round 6, then used to build it</td></tr>
 </table></div>
-<p class="note">"Unseen" means no code was changed for any company in the sample before measuring. Companies were picked by hand to cover sectors not yet covered, so the samples are not random. Two companies in sample (B) had no reports published on Tadawul and were dropped.</p>
+<p class="note">"Unseen" means no code was changed for any company in the sample before measuring. Samples (A) and (B) were picked by hand to cover sectors not yet covered; (C) and (D) were drawn at random within each sector. Two companies in sample (B) had no reports published on Tadawul and were dropped.</p>
 <p>Measuring on the sample you fixed on always flatters the result, because the fixes were tailored to its errors. So after each round we measure on companies the code has never seen.</p>
 
 <h2>The gap between what we fixed and what we had not seen</h2>
 <figure><div class="scroll"><svg id="trend" viewBox="0 0 760 330" width="100%" role="img" aria-label="Automatic pass rate across rounds"></svg></div>
 <div class="legend"><span><i style="background:var(--green)"></i>Pilot sample (tuned on)</span><span><i style="background:var(--gold)"></i>Companies unseen at measurement time</span><span><i style="background:var(--grey)"></i>Sample (A) after tuning on it, no longer honest</span></div>
 <figcaption>Share of reports that pass automatically. The dashed line is the 85% bar. The gold points are different samples, so do not read them as one line.</figcaption></figure>
-<p>The pilot sample cleared the bar after round 2. But the first measurement on new companies came in about 10 points lower. Round 3 was tuned on those companies and lifted them to 80.8%; a second unseen sample then came in at 74.3%. <strong>The real pass rate on the market today is between 74% and 76%.</strong></p>
+<p>The pilot sample cleared the bar after round 2. But the first measurement on new companies came in about 10 points lower. Round 3 was tuned on those companies and lifted them to 80.8%; a second unseen sample then came in at 74.3%. <strong>After round 3 the real pass rate was between 74% and 76%.</strong> The sections below follow the three rounds after it.</p>
 
 <figure><div class="scroll"><svg id="clean" viewBox="0 0 760 250" width="100%" role="img" aria-label="Pass automatically vs clean"></svg></div>
 <figcaption>From "passes automatically" to "clean": the gold part is reports that cleared the accounting checks but conflict with the following year's report.</figcaption></figure>
@@ -163,7 +168,7 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
     <p>One company failed the balance check in all 18 of its reports for this reason. <b>Fix:</b> prefer the final total over "before" and "attributable to shareholders".</p></div>
 </div>
 
-<h2>Manual audit</h2>
+<h2>First manual audit</h2>
 <p>Accounting checks catch a misread figure when it breaks an equation. But a figure can be wrong and consistent at the same time. So we drew 20 random passing reports from unseen sample (B) and matched each of the four figures to the row it was taken from in the statement.</p>
 <figure><div class="scroll"><svg id="audit" viewBox="0 0 760 120" width="100%" role="img" aria-label="Manual audit result"></svg></div>
 <figcaption>Each square is a report. Green: all four figures correct. Red: one figure wrong.</figcaption></figure>
@@ -219,6 +224,62 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 </table></div>
 <p>Auto-pass fell slightly on the first three samples because the check now catches errors that used to slip through. The measurement is stricter, not worse.</p>
 
+<h2>Insurance reader</h2>
+<p>In insurance statements, net income attributable to shareholders was read correctly, but the "total" picked up another row, such as net income on financial assets or net reinsurance income. The program now looks for the shareholders' row first, excludes investment and reinsurance rows, and joins a title split over several lines.</p>
+<div class="scroll"><table>
+<tr><th>Sample</th><th>Insurance auto-pass after</th><th>All auto-pass</th><th>All clean</th></tr>
+<tr><td>Pilot</td><td class="n">93.4%</td><td class="n">89.7%</td><td class="n">82.8%</td></tr>
+<tr><td>Unseen (A)</td><td class="n">82.5%</td><td class="n">82.1%</td><td class="n">71.3%</td></tr>
+<tr><td>Unseen (B)</td><td class="n">93.0%</td><td class="n">77.3%</td><td class="n">69.6%</td></tr>
+<tr><td>Unseen (C)</td><td class="n">77.2% (was 71.0%)</td><td class="n"><strong>80.8%</strong></td><td class="n"><strong>66.5%</strong></td></tr>
+</table></div>
+<p>No previously sound report turned into a failure in any of the four samples.</p>
+
+<h2>Do failures exclude a certain kind of company?</h2>
+<p>Failed reports are dropped from the model's data. If they lean toward one kind of company, the model becomes biased. We measured this on 1,818 reports across the four samples:</p>
+<ul>
+<li><strong>Size:</strong> almost no difference (small 84.7%, mid 84.0%, large 83.9%).</li>
+<li><strong>Annual or quarterly:</strong> no difference (84.3% and 84.1%).</li>
+<li><strong>Year:</strong> 2022 reports are weaker (80.7%) than 2023 to 2026 (about 85%).</li>
+<li><strong>Loss-making vs. profitable:</strong> 84.1% vs. 89.9%. Loss-making companies' reports are dropped about six points more often, which matters because losses are part of what we forecast.</li>
+</ul>
+<p>These companies are also the hardest to forecast (model AUC 0.66 in loss quarters vs. 0.75 in profit quarters). Their under-representation makes the model's overall figure slightly higher than it should be. The effect is limited, since they are 16% of examples, but it flatters the result, so we state it openly.</p>
+
+<h2>Second manual audit: 30 reports</h2>
+<p>We drew 30 random passing reports from samples (A), (B) and (C), and compared each extracted figure with the image of the statement in the original report.</p>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Correct</th><th>Wrong</th><th>Not extracted</th><th>Could not verify</th></tr>
+<tr><td>Net income attributable to shareholders</td><td class="n">29</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
+<tr><td>Revenue</td><td class="n">28</td><td class="n">0</td><td class="n">2</td><td class="n">0</td></tr>
+<tr><td>Total assets</td><td class="n">25</td><td class="n">0</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>Total equity</td><td class="n">22</td><td class="n">0</td><td class="n">2</td><td class="n">6</td></tr>
+<tr><td>Earnings per share</td><td class="n">24</td><td class="n">4</td><td class="n">0</td><td class="n">2</td></tr>
+</table></div>
+<p class="note">"Could not verify" means the rendered page did not include that statement. The missing revenue figures are insurance revenue.</p>
+<ul>
+<li><strong>Net income was correct in every case we could verify,</strong> and so were total assets, revenue and equity. We found missing figures in them, never wrong ones.</li>
+<li><strong>All four errors were in earnings per share:</strong> twice a secondary EPS (from operating profit or continuing operations), once a dropped decimal point, and once a note number.</li>
+<li><strong>Fix:</strong> when there are several EPS rows, the program prefers the one attributable to the parent's shareholders. This fixed two of the four errors and 27 other reports across the four samples, so 28 of 30 reports had every figure correct instead of 26.</li>
+</ul>
+
+<h2>The fifth sample and round 6</h2>
+<p>We drew a fifth sample (D) of 18 companies the code had never seen, at random within each sector, with 341 reports. It came in at 76.8% auto-pass and 66.9% clean, with a company-level 95% interval of 66.5% to 85.6%. Its weakness was concentrated in a few companies, and we fixed four general patterns they exposed:</p>
+<ul>
+<li><strong>Letter-spaced titles</strong> such as "S T A T E M E N T": the program did not recognise the statements at all. It now joins the letters and splits them into words.</li>
+<li><strong>"Statements" in the plural</strong> in the statement title. Along with it, "total assets of discontinued operations" is no longer read as total assets.</li>
+<li><strong>Shareholders' row after a merged heading:</strong> the program took the shareholders' share of comprehensive income instead of net income.</li>
+<li><strong>Insurance before IFRS 17:</strong> the final profit is the shareholders' share after the surplus from insurance operations, not the "net income for the period" line before it.</li>
+</ul>
+<figure><div class="scroll"><svg id="r6" viewBox="0 0 760 290" width="100%" role="img" aria-label="Auto-pass and clean after round 6"></svg></div>
+<div class="legend"><span><i style="background:var(--green)"></i>Clean</span><span><i style="background:var(--gold)"></i>Passes but conflicts with next year</span><span><i style="background:var(--grey)"></i>Sample (D): fixes were built on it, so it does not count</span></div>
+<figcaption>Auto-pass and clean after round 6. The dashed line is the 85% bar.</figcaption></figure>
+<ul>
+<li><strong>The honest measurement is samples (A), (B) and (C):</strong> all improved by one to two points, to 78.5% to 83.4% auto-pass and 67.6% to 72.4% clean. The fixes are general, but their effect outside (D) is small.</li>
+<li><strong>Sample (D) rose to 86.2%,</strong> but the fixes were designed on it, so this figure does not count.</li>
+<li><strong>Two regressions were caught and fixed before the result was accepted:</strong> widening a balance-sheet pattern broke 7 reports and was reverted, and a line merge broke two reports by reading EPS as net income. After re-running all five samples, only those two reports changed.</li>
+<li><strong>Older reports are harder:</strong> sample (D) passes 66% of 2022 reports and 85% of 2025 reports.</li>
+</ul>
+
 <h2>Comparison with an off-the-shelf tool: Camelot</h2>
 <p>Do we need a custom reader at all? We tried Camelot, a popular open-source library for extracting tables from PDFs, on 40 random reports that Bayan passed in sample (B). We asked it for a single figure: total assets.</p>
 <figure><div class="scroll"><svg id="camelot" viewBox="0 0 760 170" width="100%" role="img" aria-label="Camelot vs Bayan on 40 reports"></svg></div>
@@ -230,29 +291,108 @@ ul,ol{padding-inline-start:22px} li{margin:4px 0}
 </ul>
 
 <h2>What this means for the model</h2>
-<p>The current model is built on the original 20 companies whose figures we reviewed. It predicts whether net income will rise next quarter, and is measured on quarters it was not trained on.</p>
+<p>The model predicts whether net income will rise next quarter. It is measured with walk-forward validation over eight quarters, Q3 2023 to Q2 2025, each scored by a model that saw only what was published before it. The four quarters after them are a locked test set that has not been read.</p>
+<div class="scroll"><table>
+<tr><th></th><th>20 companies</th><th>116 companies</th><th>134 companies</th></tr>
+<tr><td>Validation examples</td><td class="n">160</td><td class="n">848</td><td class="n">993</td></tr>
+<tr><td>Persistence (AUC)</td><td class="n">0.69</td><td class="n">0.714</td><td class="n">0.704</td></tr>
+<tr><td>XGBoost (AUC)</td><td class="n">0.74</td><td class="n">0.730</td><td class="n"><strong>0.722</strong></td></tr>
+<tr><td>Gain</td><td class="n">+0.05</td><td class="n">+0.017</td><td class="n"><strong>+0.018</strong></td></tr>
+<tr><td>95% CI of the gain</td><td class="n">−0.01 to +0.11</td><td class="n">−0.014 to +0.047</td><td class="n"><strong>−0.010 to +0.044</strong></td></tr>
+</table></div>
 <figure><div class="scroll"><svg id="auc" viewBox="0 0 760 270" width="100%" role="img" aria-label="Models compared by AUC"></svg></div>
-<figcaption>AUC on 160 validation examples. 0.5 means random guessing.</figcaption></figure>
-<p>XGBoost beats the best baseline by 0.05, but the 95% confidence interval of the gain, −0.01 to +0.11, includes zero. <strong>The advantage is not yet proven.</strong> The sample is small, and extending the data to the whole market is the strongest way to narrow that interval. Extraction quality is therefore the direct path to a better model.</p>
+<figcaption>AUC on 993 validation examples from 134 companies. 0.5 means random guessing. The confidence interval resamples companies, not rows.</figcaption></figure>
+<ul>
+<li><strong>The gain shrank as data grew and is still not proven.</strong> The interval narrowed from 0.12 to 0.054 wide, but it still includes zero. Part of the first experiment's gain came from learning that banks grow more.</li>
+<li><strong>Persistence is hard to beat.</strong> "Next quarter is like this quarter" scores 0.704 with no learning at all.</li>
+<li><strong>It wins in cyclical sectors</strong> (real estate, basic materials, petrochemicals) <strong>and trails in stable ones</strong> (banks, consumer, healthcare), where persistence itself is the best forecast.</li>
+<li><strong>Fixing extraction barely changed the result,</strong> and volatility and two-year seasonality features did not improve it. The core figures are close to what they can give.</li>
+<li><strong>Ignoring the "known on that day" rule</strong> lifts XGBoost to 0.747. That lift is false, coming from figures not yet published, so the strict rule stays.</li>
+</ul>
+
+<h2>The Arabic text gate: closed</h2>
+<p>The plan's question: does the Arabic text of a report add signal that is not in the numbers? The condition is an AUC gain whose confidence interval excludes zero, on validation quarters only, with the test locked. We downloaded the Arabic versions of the 134 companies' reports and 529 board reports, and measured text length, word density in six categories (negative, positive, risk, impairment, litigation, funding), tone, and their change from the prior year. Each row sees only a report published on or before its own date.</p>
+<div class="scroll"><table>
+<tr><th>Text source</th><th>Text alone</th><th>Numbers alone</th><th>Numbers + text</th><th>Gain</th><th>95% CI</th></tr>
+<tr><td>Financial statements</td><td class="n">0.524</td><td class="n">0.722</td><td class="n">0.720</td><td class="n">−0.001</td><td class="n">−0.015 to +0.012</td></tr>
+<tr><td>Board report</td><td class="n">0.573</td><td class="n">0.722</td><td class="n">0.723</td><td class="n">+0.001</td><td class="n">−0.010 to +0.012</td></tr>
+</table></div>
+<p class="note">XGBoost AUC on validation quarters.</p>
+<ul>
+<li><strong>Statement text alone is close to guessing.</strong> Most of it is accounting notes repeated quarter to quarter, describing policies rather than management's expectations.</li>
+<li><strong>The board report carries a weak signal alone (0.573),</strong> but adds nothing over the numbers. Most likely what the board says about the year is already in its figures.</li>
+<li><strong>We did not try an Arabic language-model embedding,</strong> because the board report alone did not pass 0.573, and 993 validation examples are too few for hundreds of dimensions.</li>
+<li><strong>Decision:</strong> the model stays numbers-only. The text features stay in the code, documented, and the negative result is part of the report.</li>
+</ul>
+
+<h2>A pre-registered alternative target: large decline</h2>
+<p>Before computing any result, we committed one alternative target to the repository: will net income fall more than 20% next quarter? Features, settings and split stay the same, the success condition is the same, and no further target will be tried.</p>
+<div class="scroll"><table>
+<tr><th>Model</th><th>AUC</th></tr>
+<tr><td>XGBoost</td><td class="n">0.744</td></tr>
+<tr><td>Persistence</td><td class="n">0.722</td></tr>
+<tr><td>Logistic regression</td><td class="n">0.672</td></tr>
+<tr><td>Current trend</td><td class="n">0.659</td></tr>
+</table></div>
+<p class="note">993 validation examples, 29.6% of them large declines. XGBoost minus persistence is +0.021, with a confidence interval of −0.009 to +0.049.</p>
+<p><strong>Same result:</strong> a small gain that is not statistically established. The target does not explain the weak signal; the data does.</p>
+
+<h2>Explaining each forecast with SHAP</h2>
+<p>For each forecast we compute each feature's contribution with the exact TreeSHAP built into XGBoost, and write the top three reasons as sentences built from the report's own figures, such as "net income this quarter is +42% on the same quarter last year". The contributions sum exactly to the model's output, which a test checks.</p>
+<div class="scroll"><table>
+<tr><th>Feature</th><th>Mean |SHAP|</th></tr>
+<tr><td>This quarter's profit repeated against the comparison base (the persistence comparison)</td><td class="n">0.63</td></tr>
+<tr><td>Net income growth on the same quarter last year</td><td class="n">0.28</td></tr>
+<tr><td>Comparison base against the last year's average</td><td class="n">0.27</td></tr>
+<tr><td>Asset growth</td><td class="n">0.18</td></tr>
+<tr><td>Last year's growth in the matching quarter</td><td class="n">0.17</td></tr>
+</table></div>
+<p class="note">127 forecasts in the last validation quarter, from a model trained only on what was published before it.</p>
+<p><strong>The persistence comparison itself is the top reason in 80% of forecasts.</strong> At its core the model is persistence with small, accounting-sensible adjustments, which explains why it beats it by only 0.02.</p>
+
+<h2>The synthetic sample: running Bayan without Tadawul data</h2>
+<p>Tadawul's terms do not allow publishing the reports, so no one outside the project can run it on real data. The command <code>uv run python -m bayan.synthetic</code> creates 24 fictional companies, writes 528 PDF reports for them, and runs every step: extraction and checks, the quarterly panel, features, walk-forward validation, and explanations. It takes about ten seconds.</p>
+<ul>
+<li><strong>Extraction:</strong> every report passed the checks automatically, and every field matched the generated figures.</li>
+<li><strong>Model:</strong> AUC between 0.72 and 0.76, with a gain over persistence close to zero, as in the real data.</li>
+<li><strong>Limit:</strong> the synthetic reports are clean text with no images, so they do not test OCR. They exist to run and check the code, not to measure accuracy.</li>
+</ul>
+
+<h2>The locked test set: opened once</h2>
+<p>The last four quarters, 2025 Q3 to 2026 Q2, were opened once for both targets together. The script that opens them was committed before it ran and refuses a second run; features and settings are unchanged, and the comparison is with persistence, the baseline chosen on validation. 483 examples from 131 companies.</p>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Growth above 5%</th><th>Decline beyond 20%</th></tr>
+<tr><td>Persistence</td><td class="n">0.668</td><td class="n">0.715</td></tr>
+<tr><td>Logistic regression</td><td class="n">0.633</td><td class="n">0.703</td></tr>
+<tr><td>XGBoost</td><td class="n">0.689</td><td class="n">0.762</td></tr>
+<tr><td>Gain over persistence</td><td class="n">+0.021</td><td class="n">+0.047</td></tr>
+<tr><td>95% CI</td><td class="n">−0.017 to +0.059</td><td class="n">+0.005 to +0.085</td></tr>
+</table></div>
+<ul>
+<li><strong>Original target:</strong> the same gain as on validation, with an interval that includes zero. Not established.</li>
+<li><strong>Decline target:</strong> the project's first result whose interval excludes zero. The model ranks companies at risk of a large decline about five points better than persistence, which is what early warning needs.</li>
+<li><strong>But the evidence is weak:</strong> the lower bound, +0.005, is barely above zero. We tested two targets, so the chance that one crosses zero by luck is above 5%. And on validation this target did not meet the condition. A promising signal that needs confirming on new quarters.</li>
+<li><strong>After opening:</strong> no changes to features or settings; any experiment from now on is exploratory.</li>
+</ul>
 
 <h2>Decision and next steps</h2>
-<div class="verdict"><strong>We do not extract the whole market yet.</strong> The latest honest measurement is 79.9%; the bar is 85%.</div>
+<div class="verdict"><strong>The model stays numbers-only. On the locked test set its gain over persistence is not established for the original target, and a weak but above-zero signal appeared for the large-decline target.</strong> We tried six times: more data, richer features, two Arabic texts, and a pre-registered alternative target. The explanations show why: the model relies on the persistence comparison itself.</div>
+<p>Improvement steps, each with its reason, cost and success measure, written before the work starts:</p>
 <ol>
-<li><strong>Focus on the clean rate:</strong> passing improved, but about a fifth of passing reports conflict with the next year, the biggest risk to the model's data quality.</li>
-<li><strong>General, not specific, fixes:</strong> the largest remaining reasons are the net income check and a missing balance sheet. We look for patterns that recur across different companies and reject any fix that serves one company.</li>
-<li><strong>A dedicated reader for insurance statements:</strong> to lift its clean rate from 53%.</li>
-<li><strong>A manual audit after every round:</strong> a random sample of passing reports. The last audit exposed a recurring error in 82 reports from one example.</li>
-<li><strong>A fresh honest sample for every measurement:</strong> we never measure twice on companies we tuned on.</li>
-<li><strong>Fallback if the bar is not met:</strong> extract the market, exclude non-clean reports, and document the effect of exclusion on each sector.</li>
+<li><strong>Confirm the decline signal on new quarters.</strong> Reason: the test result is barely above zero, and comes from two targets. Cost: waiting for 2026 results to be published, then a one-hour run with no changes. Measure: a gain over persistence whose interval excludes zero on the new quarters.</li>
+<li><strong>Extract the rest of the market, about 200 companies.</strong> Reason: the confidence interval narrowed from 0.12 to 0.054 as validation examples grew from 160 to 993. Cost: two weeks, mostly manual downloading. Measure: an interval narrower than 0.035, settling whether the gain is real or close to zero.</li>
+<li><strong>Data beyond the statements:</strong> dividends and company announcements. Reason: numbers and text carried no signal beyond persistence, so any signal lies outside them. Cost: a new Tadawul approval, then three weeks. Measure: an AUC gain whose confidence interval excludes zero, against a pre-registered bar.</li>
+<li><strong>Raise extraction to 85%.</strong> Reason: most remaining failures are in older, scanned 2022 reports. Cost: a week. Measure: 85% on a new sample the code has not seen.</li>
+<li><strong>Measure the exclusion effect.</strong> Reason: loss-making companies are under-represented among clean reports. Cost: two days. Measure: the AUC difference between plain and weighted evaluation, reported per sector.</li>
 </ol>
 
 <h2>Limitations</h2>
 <ul>
-<li><strong>The manual audit is small:</strong> only 20 reports, so accuracy of passing reports is between 76% and 99%. A larger sample would narrow this.</li>
-<li><strong>Samples are small and not random:</strong> 38 unseen companies in total, chosen to diversify sectors. Rates for small sectors (17 to 19 reports) move a lot with one or two reports.</li>
-<li><strong>English reports only:</strong> Arabic reports have not been measured.</li>
+<li><strong>Both manual audits are small:</strong> 20, then 30 reports. A larger sample would narrow the accuracy range.</li>
+<li><strong>Samples are small:</strong> four unseen samples of 18 to 20 companies. Small-sector rates move a lot with one or two reports, and too few companies remain in the market for a full sixth sample.</li>
+<li><strong>Figures come from English reports:</strong> the Arabic versions were used only for their text in the text gate, not for figures, and 18% of them are scanned with no text.</li>
 <li><strong>Downloading is manual through the browser:</strong> the Tadawul website does not allow automated downloads, and this is the real bottleneck before extraction.</li>
-<li><strong>The model is built on 20 companies only,</strong> and its advantage over the persistence baseline is not statistically established.</li>
+<li><strong>The model covers 134 companies,</strong> and its advantage over persistence is not statistically established. Loss-making companies are under-represented, so its overall figure leans slightly optimistic.</li>
 </ul>
 
 <h2>About the data</h2>
@@ -317,8 +457,19 @@ el(s,'text',{x:740,y:80,'font-size':13,'text-anchor':'end'},'19 correct · 1 wro
 const L=60,R=500,W=R-L;d.forEach(([n,v,c],i)=>{const y=10+i*48;el(s,'text',{x:740,y:y+19,'font-size':13.5,'text-anchor':'end'},n);
 el(s,'rect',{x:L,y:y+4,width:W,height:22,rx:3,fill:css('line')});el(s,'rect',{x:R-W*v/100,y:y+4,width:W*v/100,height:22,rx:3,fill:css(c)});
 el(s,'text',{x:R-W*v/100-6,y:y+20,'font-size':12,'text-anchor':'end','font-weight':600},Math.round(v)+'%')});})();
+// 8) round 6
+(()=>{const s=document.getElementById('r6');if(!s)return;const rows=[["Unseen (A)",83.4,72.4,0],["Unseen (B)",78.5,70.7,0],["Unseen (C)",81.3,67.6,0],["(D), fixes built on it",86.2,74.8,1]];
+const L=20,R=500,W=R-L,X=v=>R-W*v/100;
+el(s,'line',{x1:X(85),x2:X(85),y1:8,y2:rows.length*66,stroke:css('bad'),'stroke-dasharray':'4 4'});el(s,'text',{x:X(85),y:rows.length*66+18,'font-size':11.5,'text-anchor':'middle',fill:css('bad')},'85%');
+rows.forEach(([n,a,c,seen],i)=>{const y=12+i*66;el(s,'text',{x:740,y:y+20,'font-size':13.5,'text-anchor':'end',class:seen?'mut':''},n);
+el(s,'rect',{x:L,y:y+6,width:W,height:24,rx:4,fill:css('line')});
+el(s,'rect',{x:X(a),y:y+6,width:W*a/100,height:24,rx:4,fill:seen?css('grey'):css('gold')});
+el(s,'rect',{x:X(c),y:y+6,width:W*c/100,height:24,rx:4,fill:seen?css('grey'):css('green'),opacity:seen?.6:1});
+el(s,'text',{x:X(c)+8,y:y+23,'font-size':12,'text-anchor':'start',fill:css('bg'),'font-weight':600},'Clean '+c+'%');
+el(s,'text',{x:X(a)-6,y:y+48,'font-size':12,'text-anchor':'start',class:'mut'},'Passes '+a+'%')});
+})();
 // 5) AUC
-(()=>{const s=document.getElementById('auc');const d=[["Majority class",.494],["Same quarter last year",.486],["Logistic regression",.666],["This quarter's direction",.678],["Persistence (best baseline)",.685],["XGBoost",.737]];
+(()=>{const s=document.getElementById('auc');const d=[["Same quarter last year",.443],["Majority class",.501],["This quarter's direction",.648],["Logistic regression",.652],["Persistence (best baseline)",.704],["XGBoost",.722]];
 const L=20,R=500,W=R-L,X=v=>R-W*(v-.4)/(.8-.4);
 [.4,.5,.6,.7,.8].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:6,y2:d.length*36+4,stroke:css('line')});el(s,'text',{x:X(v),y:d.length*36+22,'font-size':11.5,'text-anchor':'middle',class:'mut'},v.toFixed(1))});
 d.forEach(([n,v],i)=>{const y=8+i*36;const top=i==d.length-1;el(s,'text',{x:740,y:y+17,'font-size':13.5,'text-anchor':'end','font-weight':top?700:400},n);

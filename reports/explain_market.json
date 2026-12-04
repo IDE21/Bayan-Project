@@ -1,0 +1,29 @@
+{
+ "quarter": "2025Q2",
+ "n_rows": 127,
+ "n_train": 1028,
+ "mean_abs_shap": {
+  "persist_growth": 0.6345000267028809,
+  "ni_yoy": 0.2840000092983246,
+  "base_vs_ttm": 0.2689000070095062,
+  "assets_yoy": 0.1770000010728836,
+  "seasonal_growth": 0.17030000686645508,
+  "ttm_growth": 0.13860000669956207,
+  "leverage": 0.1356000006198883,
+  "ni_qoq": 0.12370000034570694,
+  "roa": 0.10450000315904617,
+  "rev_yoy": 0.0908999964594841,
+  "margin_change": 0.04580000042915344,
+  "margin": 0.04100000113248825
+ },
+ "top_reason_share": {
+  "persist_growth": 0.803,
+  "ni_yoy": 0.071,
+  "seasonal_growth": 0.039,
+  "assets_yoy": 0.039,
+  "ni_qoq": 0.016,
+  "base_vs_ttm": 0.016,
+  "rev_yoy": 0.008,
+  "leverage": 0.008
+ }
+}

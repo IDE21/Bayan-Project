@@ -53,3 +53,17 @@ def test_walk_forward_trains_only_on_known_labels():
     for vq in val_qs[-2:]:
         start = dev[dev._q == vq].published_at.min()
         assert pred[pred._q == vq].n_train.iloc[0] == (dev.label_available_at < start).sum()
+
+
+def test_new_features_do_not_see_future_quarters():
+    p = _panel(n_years=5)
+    base = build_features(p).set_index(["fiscal_year", "fiscal_quarter"])
+    later = p.copy()
+    later.loc[later.fiscal_year >= 2025, "net_income"] *= -7  # نغيّر المستقبل فقط
+    moved = build_features(add_target(later.drop(columns=["target", "next_growth", "label_known_at"],
+                                                 errors="ignore"))).set_index(["fiscal_year", "fiscal_quarter"])
+    cols = ["ni_volatility", "direction_persistence", "seasonal_growth_2y", "seasonal_agree"]
+    before = base.loc[base.index.get_level_values(0) <= 2024, cols]
+    after = moved.loc[moved.index.get_level_values(0) <= 2024, cols]
+    pd.testing.assert_frame_equal(before, after)
+    assert before.loc[(2024, 4)].notna().all()  # بعد ثلاث سنوات تتوفر كل الميزات الجديدة

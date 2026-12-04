@@ -1,0 +1,219 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bayan in Two Minutes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* تخطيط: عمود قراءة واحد يبدأ بالأطروحة، ثم تجربة الشرح، ثم الدليل، ثم الخطوات */
+:root{
+  --bg:#F5F8F6; --surface:#FFFFFF; --fg:#13211C; --muted:#56675F; --line:#D6E0DB;
+  --green:#0F5E4B; --green-soft:#DCEBE5; --gold:#B8901A; --gold-soft:#F4EBC8;
+  --bad:#B4462F; --bad-soft:#F6E1DA;
+  --display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1512; --surface:#15201C; --fg:#E5EEE9; --muted:#9AAEA6; --line:#2A3832;
+  --green:#4FB894; --green-soft:#1B3A30; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1512; --surface:#15201C; --fg:#E5EEE9; --muted:#9AAEA6; --line:#2A3832;
+  --green:#4FB894; --green-soft:#1B3A30; --gold:#E0BE4E; --gold-soft:#3A3219;
+  --bad:#E07A62; --bad-soft:#3C2220; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16.5px;line-height:1.8;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-block:44px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h1{font-family:var(--display);font-size:clamp(2.6rem,7vw,3.6rem);color:var(--green);font-weight:700}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0;max-width:66ch}
+section{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+.thesis{font-size:1.2rem;max-width:58ch}
+.thesis strong{color:var(--green)}
+.en{direction:ltr;text-align:left;color:var(--muted);font-size:.92rem;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fact b{font-family:var(--mono);font-size:1.7rem;font-weight:500;color:var(--green);line-height:1.3;direction:ltr;text-align:right}
+.fact.warn b{color:var(--gold)}
+.fact span{font-size:.9rem;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.92rem}
+.flow span{background:var(--green-soft);color:var(--fg);border-radius:6px;padding:4px 10px}
+.flow i{color:var(--muted);font-style:normal}
+/* تجربة الشرح */
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--surface)}
+.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.prob{font-family:var(--mono);font-size:2.4rem;line-height:1;color:var(--green)}
+.prob.low{color:var(--bad)}
+.meta{color:var(--muted);font-size:.9rem}
+.gauge{height:10px;border-radius:99px;background:var(--line);overflow:hidden;direction:ltr}
+.gauge div{height:100%;background:var(--green);transition:width .4s ease}
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.wrap[dir="ltr"] .thesis{max-width:62ch}
+.wrap[dir="ltr"] .fact b{text-align:left}
+.reason{display:grid;grid-template-columns:1fr 160px;gap:6px 16px;align-items:center}
+.reason p{font-size:.98rem}
+.reason small{color:var(--muted);font-size:.82rem;display:block}
+.bar{position:relative;height:16px;direction:ltr}
+.bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bar div{position:absolute;top:2px;height:12px;border-radius:3px}
+.outcome{font-size:.92rem;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.outcome.ok{background:var(--green-soft)} .outcome.no{background:var(--bad-soft)}
+.note{font-size:.85rem;color:var(--muted)}
+/* رسم الفروق */
+.forest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}
+.frow .lab{font-size:.93rem}
+.frow .lab small{display:block;color:var(--muted);font-size:.8rem}
+.track{position:relative;height:36px;direction:ltr}
+.track .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--bad)}
+.track .ci{position:absolute;top:25px;height:2px;background:var(--gold)}
+.track .pt{position:absolute;top:20px;width:12px;height:12px;border-radius:50%;background:var(--green);transform:translateX(-6px)}
+.track .val{position:absolute;top:0;line-height:1.4;font-family:var(--mono);font-size:.72rem;color:var(--muted);transform:translateX(-50%)}
+.axis{direction:ltr;position:relative;height:18px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+ul,ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}
+.steps li b{display:block}
+.steps li span{color:var(--muted);font-size:.92rem}
+.share{display:flex;align-items:center;gap:12px}
+.share .big{font-family:var(--mono);font-size:2.2rem;color:var(--gold);line-height:1}
+footer{border-top:1px solid var(--line);padding-top:18px;font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+a{color:var(--green)}
+@media (max-width:560px){.reason{grid-template-columns:1fr}.frow{grid-template-columns:1fr;gap:2px}}
+@media (prefers-reduced-motion:reduce){.gauge div{transition:none}}
+</style>
+
+<div class="wrap" dir="ltr" lang="en">
+
+<section>
+  <span class="eyebrow">Bayan project · December 2026 · <a href="https://ide21.github.io/Bayan-Project/reports/showcase.html" lang="ar">العربية</a></span>
+  <h1>Bayan <span lang="ar" style="font-size:.6em;color:var(--muted)">بيان</span></h1>
+  <p class="thesis">Bayan reads the financial statements of Saudi listed companies, most of them scanned images, forecasts whether net income will rise next quarter, and explains each forecast with the report's own figures. <strong>Its main finding:</strong> published figures alone barely beat the simplest possible forecast, that next quarter looks like this one.</p>
+  <div class="facts">
+    <div class="fact"><b>2,159</b><span>reports read with no manual input, from 114 companies</span></div>
+    <div class="fact"><b>15%</b><span>of 40 reports Bayan read correctly were the ones where the off-the-shelf table tool Camelot found total assets</span></div>
+    <div class="fact warn"><b>+0.047</b><span>gain over persistence in forecasting a large decline on the locked test set, with an interval just above zero. On the original target, +0.021, not established</span></div>
+  </div>
+  <div class="flow" aria-label="Pipeline">
+    <span>PDF from Tadawul</span><i>→</i><span>Text or OCR</span><i>→</i><span>Statements and figures</span><i>→</i><span>Accounting checks</span><i>→</i><span>Features as of publication</span><i>→</i><span>XGBoost</span><i>→</i><span>SHAP explanation</span>
+  </div>
+</section>
+
+<section>
+  <h2>Try the explanation</h2>
+  <p>For each forecast, the three largest reasons by SHAP value, written with the report's figures. The examples come from the synthetic sample: fictional companies that went through the same steps, from PDF to explanation, because Tadawul's terms do not allow showing a real company's figures.</p>
+  <div class="demo">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="head">
+      <span class="prob" id="prob">0%</span>
+      <div><div id="title"></div><div class="meta" id="meta"></div></div>
+    </div>
+    <div class="gauge" aria-hidden="true"><div id="gauge"></div></div>
+    <ol class="reasons" id="reasons"></ol>
+    <div class="outcome" id="outcome"></div>
+    <p class="note">The bar shows each reason's direction and size: right raises the chance of growth, left lowers it. We show what actually happened, because the model is often wrong.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Six attempts on validation, then the locked test</h2>
+  <p>Each row is XGBoost's AUC gain over persistence on quarters it was not trained on, with a 95% interval from resampling companies. Success means the whole interval sits right of the red line. The last two rows come from the locked test set, opened once for both targets together.</p>
+  <div class="forest" id="forest"></div>
+  <p>More data halved the interval, and Arabic text changed nothing. On the locked test, the large-decline target crossed zero for the first time, but only just. Because we tested two targets, we count it as a promising early-warning signal that needs confirming on new quarters, not a settled result. The alternative target was committed to the repository before any result was computed on it.</p>
+</section>
+
+<section class="split">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2>Why? The explanations answer</h2>
+    <div class="share"><span class="big">80%</span><p>of forecasts have as their top reason the very comparison persistence uses: this quarter's profit against next quarter's comparison base.</p></div>
+    <p>At its core the model is persistence with small, accounting-sensible adjustments, such as an unusually weak comparison base. Published figures carry little about next quarter beyond what the current quarter already says.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2>Why the result can be trusted</h2>
+    <ul>
+      <li>The bar and the success condition are written before any result is seen.</li>
+      <li>Extraction is measured on companies the code never saw, with a fresh sample each time.</li>
+      <li>Every figure enters a feature only as of its publication date, enforced by tests.</li>
+      <li>The last four quarters were a locked test set, opened once by a script committed before it ran.</li>
+      <li>Two manual audits: net income was correct in everything that could be checked.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Next steps</h2>
+  <ol class="steps">
+    <li><b>Confirm the decline signal on new quarters</b><span>The test result is barely above zero and comes from two targets. When 2026 results are published, we run the same model with no changes.</span></li>
+    <li><b>Extract the rest of the market, about 200 companies</b><span>The interval narrowed from 0.12 to 0.054 as validation examples grew sixfold. Doubling them again is enough to settle the gain, or show it is close to zero.</span></li>
+    <li><b>Data beyond the statements</b><span>Dividends and company announcements on Tadawul. If the figures carry no signal, any signal lies outside them. Needs a new Tadawul approval.</span></li>
+  </ol>
+</section>
+
+<footer>
+  <span>The data was requested from Saudi Exchange (Tadawul), which approved non-commercial use. Neither the files nor the extracted figures are published; this page shows only aggregate results and fictional companies. Bayan is a research tool, not investment advice.</span>
+  <span>Full details in the <a href="https://ide21.github.io/Bayan-Project/reports/extraction_report_en.html">extraction and model report</a>; code and full history at <a href="https://github.com/IDE21/Bayan-Project">github.com/IDE21/Bayan-Project</a>. The code runs without Tadawul data: <span class="num">uv run python -m bayan.synthetic</span></span>
+</footer>
+</div>
+
+<script>
+const EX=[
+ {name:"Fictional company S004",sector:"Insurance",q:"Q1 2025 report",prob:.781,actual:0,r:[
+  ["Next comparison base is 0.9× the average quarterly profit of the last year",.762],
+  ["Net income this quarter is +42% on the same quarter last year",.427],
+  ["Quarterly return on assets is 5.4%",.272]]},
+ {name:"Fictional company S015",sector:"Banks",q:"Q1 2025 report",prob:.311,actual:0,r:[
+  ["Next comparison base is 1.1× the average quarterly profit of the last year",-.836],
+  ["Quarterly return on equity is 6.4%",-.416],
+  ["Net income this quarter is −14% on the previous quarter",.384]]},
+ {name:"Fictional company S020",sector:"Retail",q:"Q1 2025 report",prob:.184,actual:1,r:[
+  ["Quarterly return on assets is 1.6%",-.617],
+  ["The quarter matching next one grew −36% last year",.432],
+  ["Net income this quarter is −21% on the same quarter last year",-.418]]},
+ {name:"Fictional company S011",sector:"Materials",q:"Q1 2025 report",prob:.055,actual:1,r:[
+  ["Next comparison base is 1.1× the average quarterly profit of the last year",-.842],
+  ["Quarterly return on assets is 1.7%",-.528],
+  ["Quarterly return on equity is 6.2%",-.33]]}
+];
+const $=id=>document.getElementById(id);
+const MAXS=.9;
+function show(i){
+  const e=EX[i];
+  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  const p=Math.round(e.prob*100);
+  $('prob').textContent=p+'%';$('prob').className='prob'+(e.prob<.5?' low':'');
+  $('title').textContent='Chance that net income grows more than 5% next quarter';
+  $('meta').textContent=e.name+' · '+e.sector+' · '+e.q;
+  $('gauge').style.width=p+'%';
+  $('reasons').innerHTML=e.r.map(([t,s])=>{const w=Math.min(Math.abs(s)/MAXS,1)*50;const up=s>0;
+    return `<li class="reason"><p>${t}<small>${up?'Raises':'Lowers'} the chance of growth</small></p><div class="bar" aria-hidden="true"><div style="${up?'left:50%':'left:'+(50-w)+'%'};width:${w}%;background:var(--${up?'green':'bad'})"></div></div></li>`}).join('');
+  const pred=e.prob>.5?1:0,ok=pred===e.actual;
+  const o=$('outcome');o.className='outcome '+(ok?'ok':'no');
+  o.textContent=(e.actual?'What happened: profit grew more than 5%.':'What happened: profit did not grow more than 5%.')+(ok?' The forecast was right.':' The forecast was wrong.');
+}
+$('tabs').innerHTML=EX.map((e,i)=>`<button role="tab" id="tab${i}" aria-selected="false">${e.name.replace('Fictional company ','')}</button>`).join('');
+[...$('tabs').children].forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+
+// AUC gain over persistence with its confidence interval
+const F=[
+ ["20 companies","160 validation examples",.05,-.01,.11],
+ ["116 companies","848 examples",.017,-.014,.047],
+ ["134 companies","993 examples, the adopted model",.018,-.010,.044],
+ ["+ Arabic statement text","word density and tone",.017,-.010,.042],
+ ["+ Board report","the second Arabic text",.019,-.010,.046],
+ ["Large-decline target","pre-registered",.021,-.009,.049],
+ ["Locked test: original target","483 examples, opened once",.021,-.017,.059],
+ ["Locked test: large decline","interval just above zero",.047,.005,.085]
+];
+const lo=-.03,hi=.12,X=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+const fz=$('forest');
+fz.innerHTML=F.map(([a,b,d,l,h])=>`<div class="frow"><div class="lab">${a}<small>${b}</small></div><div class="track"><div class="zero" style="left:${X(0)}"></div><div class="ci" style="left:${X(l)};width:calc(${X(h)} - ${X(l)})"></div><div class="pt" style="left:${X(d)}"></div><span class="val" style="left:${X(d)}">${d>0?'+':''}${d.toFixed(3)}</span></div></div>`).join('')
+ +`<div class="frow"><div></div><div class="axis">${[-.02,0,.02,.04,.06,.08,.1].map(v=>`<span style="left:${X(v)}">${v>0?'+':''}${v.toFixed(2)}</span>`).join('')}</div></div>`;
+</script>
