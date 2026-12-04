@@ -187,15 +187,16 @@ def apply_overrides(df: pd.DataFrame, overrides: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-SAMPLES = ("pilot", "holdout", "holdout2", "holdout3")
-SAMPLE_TAG = "r9"  # آخر جولة استخراج للعينات
+SAMPLES = ("pilot", "holdout", "holdout2", "holdout3", "holdout4")
+SAMPLE_TAG = "r11"  # آخر جولة استخراج للعينات
 
 
 def market_fields() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """الشركات العشرون الأولى مع شركات العينات الأربع، وحالة كل رقم من فحص المقارنة عليها مجتمعة."""
+    """الشركات العشرون الأولى مع شركات العينات الخمس، وحالة كل رقم من فحص المقارنة عليها مجتمعة."""
     from bayan.extract.consistency import field_status, pairs
 
-    parts = [pd.read_csv(INTERIM / "fields_all.csv", dtype={"ticker": str})]
+    base = INTERIM / f"fields_all_{SAMPLE_TAG}.csv"  # الشركات العشرون بنفس نسخة الاستخراج
+    parts = [pd.read_csv(base if base.exists() else INTERIM / "fields_all.csv", dtype={"ticker": str})]
     parts += [pd.read_csv(INTERIM / f"fields_{s}_{SAMPLE_TAG}.csv", dtype={"ticker": str}) for s in SAMPLES]
     fields = pd.concat(parts, ignore_index=True).drop_duplicates("file", keep="last")
     fields = fields[fields["error"].isna() | (fields["error"].astype(str) == "")]
