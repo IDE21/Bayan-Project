@@ -31,7 +31,7 @@ Extraction is measured on companies the code never saw while being fixed. Each s
 | "Clean" reports that also pass the comparative check | 67.6% to 72.4% |
 | Target | 85% |
 
-The model on 134 companies reached an AUC of 0.722 against 0.704 for persistence, and the confidence interval of the difference (−0.010 to +0.044) includes zero. It wins in cyclical sectors and trails in stable ones. Details in the [model test](reports/market_model.md) (Arabic).
+The model on 134 companies reached an AUC of 0.722 against 0.704 for persistence, and the confidence interval of the difference (−0.010 to +0.044) includes zero. It wins in cyclical sectors and trails in stable ones. We tested Arabic text twice, from the financial statements and from the board report, and it added nothing beyond the numbers (AUC difference between −0.001 and +0.001), so the text gate is closed and the model stays numbers-only. Details in the [model test](reports/market_model.md) (Arabic).
 
 Details in the [extraction report](reports/pilot.md) (Arabic).
 
@@ -41,7 +41,7 @@ Details in the [extraction report](reports/pilot.md) (Arabic).
 
 1. **Clean data:** an insurance-report reader, a manual audit, a fifth random sample, and an exclusion-bias test.
 2. **Market-wide extraction:** about 200 companies, 2022 to 2026, with a quality log and a coverage dashboard.
-3. **Model proof:** baselines and richer features. In week 10 we decide whether Arabic text adds signal beyond the numbers.
+3. **Model proof:** baselines and richer features. The Arabic text gate closed on 4 December 2026: text added no signal beyond the numbers, so the model uses numbers only.
 4. **Explanation:** extraction from the Arabic reports, and SHAP explanations for each forecast.
 5. **Showcase:** a project page and a live demo on aggregated data.
 
