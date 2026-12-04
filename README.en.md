@@ -8,7 +8,7 @@ Bayan reads the financial reports of Saudi listed companies, forecasts the direc
 
 Bayan is an explained early-warning and decision-support tool, not investment advice.
 
-**[Bayan in two minutes](https://ide21.github.io/Bayan-Project/reports/showcase_en.html)**: a short page with the results and an interactive explanation demo · [Extraction and model report](https://ide21.github.io/Bayan-Project/reports/extraction_report_en.html)
+**[Bayan in two minutes](https://ide21.github.io/Bayan-Project/reports/showcase_en.html)**: a short page with the results and an interactive explanation demo · [Extraction and model report](https://ide21.github.io/Bayan-Project/reports/extraction_report_en.html) · PDF: [showcase](reports/pdf/bayan-showcase-en.pdf), [report](reports/pdf/bayan-report-en.pdf)
 
 [![tests](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml)
 

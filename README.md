@@ -8,7 +8,7 @@
 
 بيان أداة دعم قرار وإنذار مبكر مفسَّر، وليس توصية استثمارية.
 
-**[بيان في دقيقتين](https://ide21.github.io/Bayan-Project/reports/showcase.html)**: صفحة عرض قصيرة فيها النتائج وتجربة تفاعلية للشرح · [تقرير الاستخراج والنموذج](https://ide21.github.io/Bayan-Project/reports/extraction_report.html)
+**[بيان في دقيقتين](https://ide21.github.io/Bayan-Project/reports/showcase.html)**: صفحة عرض قصيرة فيها النتائج وتجربة تفاعلية للشرح · [تقرير الاستخراج والنموذج](https://ide21.github.io/Bayan-Project/reports/extraction_report.html) · PDF: [العرض](reports/pdf/bayan-showcase-ar.pdf)، [التقرير](reports/pdf/bayan-report-ar.pdf)
 
 [![tests](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml)
 
