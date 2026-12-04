@@ -8,6 +8,10 @@
 
 بيان أداة دعم قرار وإنذار مبكر مفسَّر، وليس توصية استثمارية.
 
+**[بيان في دقيقتين](https://ide21.github.io/Bayan-Project/reports/showcase.html)**: صفحة عرض قصيرة فيها النتائج وتجربة تفاعلية للشرح · [تقرير الاستخراج والنموذج](https://ide21.github.io/Bayan-Project/reports/extraction_report.html)
+
+[![tests](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml)
+
 ## لماذا
 
 تنشر الشركات السعودية آلاف التقارير الفصلية بصيغة PDF، وأغلب قوائمها صور ممسوحة لا نص. قراءتها يدويًا بطيئة، والأدوات الجاهزة لا تستخرج منها إلا القليل: أداة Camelot وجدت إجمالي الأصول في 15% فقط من عينة اختبار، لأن 62.5% من الميزانيات صور. بيان يقرأ القائمة نفسها بالتعرف الضوئي ويتحقق من كل رقم قبل استخدامه.

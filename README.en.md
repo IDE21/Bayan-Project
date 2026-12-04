@@ -8,6 +8,10 @@ Bayan reads the financial reports of Saudi listed companies, forecasts the direc
 
 Bayan is an explained early-warning and decision-support tool, not investment advice.
 
+**[Bayan in two minutes](https://ide21.github.io/Bayan-Project/reports/showcase_en.html)**: a short page with the results and an interactive explanation demo · [Extraction and model report](https://ide21.github.io/Bayan-Project/reports/extraction_report_en.html)
+
+[![tests](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/IDE21/Bayan-Project/actions/workflows/ci.yml)
+
 ## Why
 
 Saudi companies publish thousands of quarterly reports as PDFs, and most of their statements are scanned images rather than text. Reading them by hand is slow, and off-the-shelf tools extract little: Camelot found total assets in only 15% of a test sample, because 62.5% of balance sheets are images. Bayan reads the statements with OCR and checks every figure before it is used.
